@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import { checkAiStatus, type AiStatus } from "./ai";
+import { aiPlace, pageHost, PUBLIC_AI_MESSAGE } from "./refine";
 
 const statusText = {
   offline: "Yerli AI serveri işləmir. Təqdimi Baslat.cmd ilə aç və ya ayrıca terminalda «npm run api» əmrini işlət.",
@@ -16,6 +17,10 @@ export function useAiServer() {
   const check = useCallback(async () => {
     health.current?.abort();
     const next = new AbortController(); health.current = next;
+    if (aiPlace(pageHost()) === "public") {
+      setServer(null);
+      return;
+    }
     setServer("checking");
     try {
       const status = await checkAiStatus(next.signal);
@@ -35,6 +40,12 @@ export function useAiServer() {
 }
 
 export function AiServerStatus({ server, onRetry }: { server: ServerState; onRetry: () => void }) {
+  if (aiPlace(pageHost()) === "public")
+    return (
+      <div className="ai-server-status public" aria-live="polite">
+        <span>{PUBLIC_AI_MESSAGE}</span>
+      </div>
+    );
   const state = typeof server === "object" && server ? server.state : "checking";
   return <div className={`ai-server-status ${state}`} aria-live="polite">
     {server === "checking" || !server ? <span><Loader2 size={14} className="spin" /> AI serveri yoxlanılır…</span>

@@ -76,6 +76,9 @@ for (const { id: theme } of themes) {
   assert.ok(first.includes('Qrup: 101'));
   assert.ok(first.includes(brief.goal));
   assert.ok(first.includes('<a:t>'), 'Mətn şəkil deyil, redaktə edilən mətn olmalıdır');
+  assert.ok(first.includes('<p:transition') && first.includes('<p:fade/>'), 'İlk slaydın keçidi olmalıdır');
+  const second = await zip.file('ppt/slides/slide2.xml').async('string');
+  assert.ok(second.includes('<p:push/>'), 'Növbəti slaydın keçidi fərqli olmalıdır');
   const allXml = await Promise.all(slidePaths.map(p => zip.file(p).async('string')));
   assert.ok(allXml.some(xml => xml.includes('Fərdiləşdirilmiş')));
   assert.ok(allXml.some(xml => xml.includes('Mühazirə.pdf · səh. 2')));
@@ -109,4 +112,4 @@ assert.equal(boxHeights.length, 5);
 assert.ok(boxHeights.every(height => height > 0));
 const exportedPoints = [...crowdedXml.matchAll(/<a:t>\d+\s+(M\d+)<\/a:t>/g)].map(match => match[1]);
 assert.deepEqual(exportedPoints, points);
-console.log('Keçdi: itkisiz mətn bölgüsü, 80 slayd limiti, emoji, PDF istinadları, keyfiyyət yoxlaması, 10 dizayn, 5 PPTX düzülüşü, sıx məqamların ixracı, çıxış qeydləri və akademik üz qabığı.');
+console.log('Keçdi: itkisiz mətn bölgüsü, 80 slayd limiti, emoji, PDF istinadları, keyfiyyət yoxlaması, 10 dizayn, 5 PPTX düzülüşü, sıx məqamların ixracı, çıxış qeydləri, slayd keçidləri və akademik üz qabığı.');

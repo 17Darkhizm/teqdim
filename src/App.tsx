@@ -77,6 +77,7 @@ import {
 import SlideView from "./SlideView";
 import QualityPanel from "./QualityPanel";
 import {
+  DRAFT_KEY,
   PROJECTS_KEY,
   projectContent,
   readDraft,
@@ -110,7 +111,19 @@ import {
   slideStats,
   slideText,
 } from "./authoring";
-
+import {
+  aiPlace,
+  draftWriterConflict,
+  homeThemes,
+  pageHost,
+  notesStarter,
+  readLastTheme,
+  remainingSeconds,
+  rememberTheme,
+  templateProject,
+  thisTabId,
+  tidyField,
+} from "./refine";
 export default function App() {
   const [darkMode, setDarkMode] = useState(
     () => document.documentElement.dataset.mode === "dark",
@@ -162,7 +175,7 @@ export default function App() {
     design: DesignSettings;
   }>({
     slides: restored?.project.slides || [],
-    theme: restored?.project.theme || "sage",
+    theme: restored?.project.theme || readLastTheme() || "sage",
     design: resolveDesign(restored?.project.design),
   });
   const { slides, theme, design } = history.value;
@@ -179,6 +192,7 @@ export default function App() {
     );
   }
   function setTheme(theme: Theme) {
+    rememberTheme(theme);
     history.set((deck) => (deck.theme === theme ? deck : { ...deck, theme }));
   }
   const [selectedIndex, setSelected] = useState(restored?.selected || 0);
@@ -273,6 +287,7 @@ export default function App() {
   }
   const [exporting, setExporting] = useState(false);
   const [presenting, setPresenting] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
   const [practicing, setPracticing] = useState(false);
   const [blocksOpen, setBlocksOpen] = useState(false);
   const [help, setHelp] = useState(false);
@@ -379,6 +394,16 @@ export default function App() {
       }
       if (e.key === "Escape") setPresenting(false);
       if (
+        e.key.toLowerCase() === "n" &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey
+      ) {
+        e.preventDefault();
+        setShowNotes((open) => !open);
+        return;
+      }
+      if (
         (e.key.toLowerCase() === "b" || e.key === ".") &&
         !e.ctrlKey &&
         !e.metaKey &&
@@ -445,6 +470,7 @@ export default function App() {
   const hasMaterial = !!(material.trim() || references.length);
   const wantsPlan = !!(material || references.length);
   const hasDraftContent = !!(topic.trim() || hasMaterial || slides.length);
+  const onPublicSite = aiPlace(pageHost()) === "public";
   const currentProject = (): Project => ({
     id: projectId,
     topic,
@@ -458,12 +484,31 @@ export default function App() {
     brief,
     updatedAt: new Date().toISOString(),
   });
-  const draftStatus = useDraft({
-    project: currentProject(),
-    step,
-    selected,
-    count,
-  });
+  const tabId = useRef(thisTabId());
+  const [draftHold, setDraftHold] = useState(() =>
+    draftWriterConflict(localStorage.getItem(DRAFT_KEY), tabId.current),
+  );
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== DRAFT_KEY) return;
+      if (draftWriterConflict(event.newValue, tabId.current)) setDraftHold(true);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+  const draftStatus = useDraft(
+    {
+      project: currentProject(),
+      step,
+      selected,
+      count,
+    },
+    draftHold,
+  );
+  useEffect(() => {
+    const name = topic.trim();
+    document.title = name ? `${name} · Təqdim` : "Təqdim";
+  }, [topic]);
   function hasUnsavedWork() {
     if (
       !hasDraftContent &&
@@ -564,6 +609,7 @@ export default function App() {
     setSubject(p.subject);
     setAuthor(p.author);
     setBrief(p.brief || defaultBrief);
+    rememberTheme(p.theme);
     history.replace({
       theme: p.theme,
       slides: p.slides,
@@ -842,6 +888,56 @@ export default function App() {
     setSelected(Math.min(selected, slides.length - 2));
     setToast("Slayd silindi. Bərpa etmək üçün «Geri al» düyməsini seç.");
   }
+  function downloadTemplate() {
+    try {
+      downloadBackup(
+        templateProject({ topic, subject, author, brief, theme }),
+      );
+      setToast(
+        "Şablon faylı hazırdır. Onu «Təqdimatlarım»da aça bilərsən. İçində fakt yoxdur, boş yerlər sənin mətnin üçündür.",
+      );
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("mövzu"))
+        setPlanError({ field: "topic" });
+      setToast(
+        error instanceof Error ? error.message : "Şablon hazırlanmadı.",
+        "error",
+      );
+    }
+  }
+  function tidyCurrent() {
+    const slide = slides[selected];
+    if (!slide) return;
+    const title = tidyField(slide.title);
+    const body = tidyField(slide.body);
+    if (title === slide.title && body === slide.body) {
+      setToast("Bu slaydın mətni artıq səliqəlidir.");
+      return;
+    }
+    setSlides((items) =>
+      items.map((item) =>
+        item.id === slide.id
+          ? {
+              ...item,
+              title,
+              body,
+              citationReview: item.citations?.length ? true : item.citationReview,
+            }
+          : item,
+      ),
+    );
+    setToast("Artıq boşluqlar yığışdırıldı. “Geri al” ilə qaytara bilərsən.");
+  }
+  function fillNotes() {
+    const slide = slides[selected];
+    const starter = slide ? notesStarter(slide) : null;
+    if (!slide || !starter) return;
+    setSlides((items) =>
+      items.map((item) =>
+        item.id === slide.id ? { ...item, notes: starter } : item,
+      ),
+    );
+  }
   function backupCurrent() {
     try {
       downloadBackup(currentProject());
@@ -1078,6 +1174,22 @@ export default function App() {
         </aside>
 
         <main>
+          {draftHold && (
+            <div className="draft-conflict" role="status">
+              <p>
+                Bu təqdimat başqa vərəqdə də açıqdır. Burada yazsan, o vərəqin
+                son saxlanması əvəz oluna bilər. Bu vərəq yazmağı dayandırıb.
+              </p>
+              <div>
+                <button type="button" className="secondary" onClick={() => setDraftHold(false)}>
+                  Burada davam et
+                </button>
+                <button type="button" className="text-button" onClick={() => window.location.reload()}>
+                  O vərəqin nüsxəsini aç
+                </button>
+              </div>
+            </div>
+          )}
           <header className="topbar">
             <div className="breadcrumb">
               İş məkanı <ChevronRight size={14} />
@@ -1348,9 +1460,19 @@ export default function App() {
                         Boş təqdimat aç <ArrowRight size={15} />
                       </button>
                     )}
+                    <button
+                      type="button"
+                      className="text-button template-download"
+                      onClick={downloadTemplate}
+                    >
+                      <Download size={15} />
+                      Bu növün boş şablonunu yüklə
+                    </button>
                     <p className="under-button">
                       <CheckCheck size={14} />
-                      Adi plan yerli hazırlanır · AI yalnız razılığınla işləyir
+                      {onPublicSite
+                        ? "Plan bu brauzerdə hazırlanır. Bu saytda süni intellekt işləmir."
+                        : "Adi plan yerli hazırlanır · AI yalnız razılığınla işləyir"}
                     </p>
                     <AiDraft input={{ topic, material, references, count, brief }} inputKey={aiInputKey} onApply={(slides, key) => {
                       const candidate = { slides, key };
@@ -1398,8 +1520,11 @@ export default function App() {
                     >
                       Dizayn qalereyasını aç
                     </button>
+                    <p className="theme-more">
+                      İlk dörd dizayn buradadır. Qalanları qalereyadadır.
+                    </p>
                     <div className="theme-options">
-                      {themes.map((t) => (
+                      {homeThemes(themes, theme).map((t) => (
                         <button
                           type="button"
                           key={t.id}
@@ -1440,9 +1565,9 @@ export default function App() {
                     <div className="honest-note">
                       <span>İLKİN VERSİYA HAQQINDA</span>
                       <p>
-                        Adi plan materialını bu brauzerdə slaydlara bölür. DeepSeek ilə plan
-                        üçün server bağlantısı və ayrıca razılığın tələb olunur.
-                        AI-nin yazdığı faktları özün yoxla.
+                        {onPublicSite
+                          ? "Adi plan materialını bu brauzerdə slaydlara bölür. Bu saytda süni intellekt işləmir. Faktları özün yoxla."
+                          : "Adi plan materialını bu brauzerdə slaydlara bölür. DeepSeek ilə plan üçün server bağlantısı və ayrıca razılığın tələb olunur. AI-nin yazdığı faktları özün yoxla."}
                       </p>
                     </div>
                   </div>
@@ -1681,7 +1806,9 @@ export default function App() {
                       <p className="slide-statistics">
                         {slideStats(slides[selected]).words} söz · təxminən{" "}
                         {slideStats(slides[selected]).seconds} saniyə oxuma ·
-                        110 söz/dəq hesabı
+                        bu slayddan sona qədər təxminən{" "}
+                        {remainingSeconds(slides, selected)} saniyə · 110
+                        söz/dəq hesabı
                       </p>
                       <div className="slide-manage">
                         <button
@@ -1691,6 +1818,12 @@ export default function App() {
                         >
                           <Plus size={14} />
                           Slayd əlavə et
+                        </button>
+                        <button
+                          className="text-button"
+                          onClick={tidyCurrent}
+                        >
+                          Artıq boşluğu yığışdır
                         </button>
                         <div>
                           <button
@@ -1953,6 +2086,15 @@ export default function App() {
                         <small id="notes-count" className="notes-count">
                           {(slides[selected].notes || "").length} / 8000 simvol
                         </small>
+                        {!slides[selected].notes?.trim() && (
+                          <button
+                            type="button"
+                            className="text-button"
+                            onClick={fillNotes}
+                          >
+                            Qeydə giriş cümləsi yaz
+                          </button>
+                        )}
                         <p className="notes-hint">
                           Çıxış qeydləri PowerPoint faylında da saxlanır.
                         </p>
@@ -2194,6 +2336,12 @@ export default function App() {
               <b>03. Təqdim et.</b> Dizaynı seç, PowerPoint faylını yüklə və ya
               PDF kimi çap et.
             </p>
+            <p>
+              Son baxış boş sahəni, sitatı, təkrar başlığı və bağlanışı göstərir.
+              Slayd siyahısındakı “Yoxlanmalı” həmin qeydləri də tutur. “Bu növün
+              boş şablonunu yüklə” fakt yazmır. Təqdimat başqa vərəqdə də
+              açıqdırsa, yazma dayanır.
+            </p>
             <div className="shortcut-list">
               <h3>Klaviatura qısayolları</h3>
               <p>
@@ -2246,15 +2394,23 @@ export default function App() {
                   keçir
                 </span>
               </p>
+              <p>
+                <kbd>N</kbd>
+                <span>
+                  Təqdimatda çıxış qeydini göstər və gizlət · ekranı paylaşsan,
+                  qeyd də görünər
+                </span>
+              </p>
               <small>
                 Mətn sahəsində yazarkən redaktorun qısayolları yazıya mane
                 olmur.
               </small>
             </div>
             <div className="info-box">
-              Təqdimatlar brauzer yaddaşında saxlanır. Hesab və ödəniş yoxdur.
-              Adi plan yerli işləyir; DeepSeek seçimini təsdiqlədikdə material
-              server üzərindən AI xidmətinə göndərilir.
+              Təqdimatlar brauzer yaddaşında saxlanır. Hesab və ödəniş yoxdur.{" "}
+              {onPublicSite
+                ? "Bu ünvanda süni intellekt işləmir. DeepSeek yalnız öz kompüterindəki Təqdimdə, razılıqdan sonra işləyir."
+                : "Adi plan yerli işləyir; DeepSeek seçimini təsdiqlədikdə material server üzərindən AI xidmətinə göndərilir."}
             </div>
           </section>
         </div>
@@ -2346,6 +2502,13 @@ export default function App() {
               </button>
             )}
             <button
+              className="secondary"
+              aria-pressed={showNotes}
+              onClick={() => setShowNotes((open) => !open)}
+            >
+              {showNotes ? "Qeydləri gizlət · N" : "Qeydləri göstər · N"}
+            </button>
+            <button
               className="presentation-close secondary"
               autoFocus
               onClick={() => setPresenting(false)}
@@ -2364,6 +2527,16 @@ export default function App() {
             brief={brief}
             design={design}
           />
+          {showNotes && !blackout && (
+            <div className="speaker-strip" role="note">
+              <strong>Çıxış qeydi</strong>
+              <p>
+                {slides[selected]?.notes?.trim() ||
+                  "Bu slayd üçün çıxış qeydi yoxdur."}
+              </p>
+              <small>Ekranı paylaşsan, bu qeyd də görünər.</small>
+            </div>
+          )}
           <div className="presentation-controls">
             <button
               className="secondary"
@@ -2375,6 +2548,8 @@ export default function App() {
             </button>
             <span>
               {showPos + 1} / {shown.length}
+              {" · "}
+              sona ~{remainingSeconds(slides, shown[showPos] ?? selected)} san
             </span>
             <button
               className="secondary"

@@ -3,6 +3,7 @@ import { Loader2, Sparkles, X } from "lucide-react";
 import { requestAiPlan, type AiInput, type AiPlan } from "./ai";
 import { AiServerStatus, useAiServer } from "./AiStatus";
 import type { Slide } from "./model";
+import { aiPlace, pageHost } from "./refine";
 
 export default function AiDraft({ input, inputKey, onApply }: {
   input: AiInput; inputKey: string; onApply: (slides: Slide[], key: string) => void;
@@ -13,6 +14,7 @@ export default function AiDraft({ input, inputKey, onApply }: {
   const [error, setError] = useState("");
   const [result, setResult] = useState<AiPlan | null>(null);
   const { server, ready, check, reset } = useAiServer();
+  const onPublicSite = aiPlace(pageHost()) === "public";
   const controller = useRef<AbortController | null>(null);
   const generation = useRef(0);
   useEffect(() => {
@@ -48,7 +50,7 @@ export default function AiDraft({ input, inputKey, onApply }: {
       if (open) { cancel(); setConsent(false); setResult(null); reset(); }
       else void check();
       setOpen(!open);
-    }}><Sparkles size={16} /> DeepSeek ilə plan hazırla</button>
+    }}><Sparkles size={16} /> {onPublicSite ? "Süni intellekt bu saytda yoxdur" : "DeepSeek ilə plan hazırla"}</button>
     {open && <div className="ai-draft-body">
       <p>Razılıq verib «AI planını yarat» düyməsini seçəndə Təqdim mövzunu, materialını, slayd sayını, təqdimatın növünü, məqsədini, auditoriyasını və planlaşdırdığın çıxış müddətini DeepSeek-ə göndərir. Sənədlərdən çıxarılan mətnlər, səhifə məlumatları və sənədlərin daxili kodları da göndərilir. İlkin fayllar, fayl adları, “Hazırlayan”, universitet, müəllim və qrup sahələri göndərilmir.</p>
       <AiServerStatus server={server} onRetry={() => void check()} />

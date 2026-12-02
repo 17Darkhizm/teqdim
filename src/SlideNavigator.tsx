@@ -30,6 +30,7 @@ export default function SlideNavigator({
     project.references,
     project.design,
     clipped,
+    project.brief,
   );
   return (
     <section className="slide-navigator" aria-label="Slayd siyahısı">

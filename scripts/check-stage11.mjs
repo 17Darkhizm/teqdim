@@ -115,7 +115,9 @@ const seen = [];
 for (let i = 0; i < count; i++) { seen.push(presentedTitle()); await key({ key: 'ArrowRight' }); }
 assert.ok(!seen.includes(hiddenTitle), 'Gizli slayd təqdimatda görünməməlidir');
 assert.equal(new Set(seen).size, count - 1);
-assert.equal(document.querySelector('.presentation-controls span').textContent.replace(/\s/g, ''), `${count - 1}/${count - 1}`);
+const presentationCount = document.querySelector('.presentation-controls span').textContent.replace(/\s/g, '');
+assert.ok(presentationCount.startsWith(`${count - 1}/${count - 1}`), presentationCount);
+assert.match(presentationCount, /sona~\d+san/);
 
 // Number + Enter jumps by shown position; Backspace edits; wrong numbers do nothing.
 await key({ key: '2' });

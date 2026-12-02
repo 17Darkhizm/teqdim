@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react";
+import { thisTabId } from "./refine";
 import { Draft, DRAFT_KEY } from "./storage";
 
-export function useDraft(draft: Draft) {
+export function useDraft(draft: Draft, hold = false) {
   const [status, setStatus] = useState<"saving" | "saved" | "error">("saving");
   const serialized = JSON.stringify({
     ...draft,
     project: { ...draft.project, updatedAt: "" },
   });
   useEffect(() => {
+    if (hold) return;
     setStatus("saving");
     function flush() {
       try {
-        const value = JSON.parse(serialized) as Draft;
+        const value = JSON.parse(serialized) as Draft & { writer?: string };
         value.project.updatedAt = new Date().toISOString();
+        value.writer = thisTabId();
         localStorage.setItem(DRAFT_KEY, JSON.stringify(value));
         setStatus("saved");
         return true;
@@ -35,6 +38,6 @@ export function useDraft(draft: Draft) {
       window.removeEventListener("pagehide", flush);
       window.removeEventListener("beforeunload", beforeUnload);
     };
-  }, [serialized]);
+  }, [serialized, hold]);
   return status;
 }

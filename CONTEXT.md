@@ -363,3 +363,7 @@ Slayd köməkçisinin razılığı cari slayda və serverə göndərilən məlum
 ## AI sorğularında yerli məlumatların qorunması (2026-11-03)
 
 Plan və slayd köməkçisi brauzerdən yerli API-yə yalnız məqsədi, auditoriyanı, hədəf müddəti və məqsəd mətnini akademik məlumat kimi göndərir. Universitet, müəllim və qrup sorğuya daxil edilmir. Faylın əsl adı yerli sənəddə qalır, sorğuda ümumi etiket işlənir. İstinadlar sənəd ID-si və səhifə ilə yoxlanır, redaktorda əsl fayl adı bərpa olunur. Sınaq plan və slayd sorğularını, həmçinin slayd köməkçisinin yalnız istinad edilən səhifəni göndərdiyini yoxlayır.
+
+## 20 yenilik (2026-12-02)
+
+Branch `tekmil/20-yenilik`. Siyahı və qəbul qeydi `WORKFLOW-16.md`-dədir. Canlı sayta bu turda yüklənməyib. Yeni növ: Buraxılış işi. Son baxışa çıxış hazırlığı qeydləri əlavə olunub (sitat, faiz/il, təkrar, bağlanış, seminar sualı, boş müəssisə/müəllim). Boş şablon faylı fakt uydurmur. İki vərəq qaralamanı əvəzləməzdən əvvəl dayanır. `*.pages.dev` ünvanında AI paneli `Baslat.cmd` demir. Yoxlama skripti `scripts/check-refine.mjs` (cəmi 15).

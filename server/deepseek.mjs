@@ -10,6 +10,7 @@ const planSystem = `Sən Azərbaycan dilində tələbələr üçün təqdimat pl
 ${rules}
 Yalnız JSON obyekti qaytar: {"slides":[{"title":"Başlıq","body":"Qısa əsas fikir","notes":"Çıxış qeydi","layout":"text","citations":[{"sourceId":"göndərilmiş-id","page":1}]}]}.
 Üz qabığını və mənbələr slaydını yaratma. Dəqiq requestedContentSlides sayda slayd yarat; son slayd verilmiş mətnin yekunu olsun.
+brief.purpose: seminar, coursework (kurs işi), project (layihə), defense (buraxılış işinin müdafiəsi).
 Başlıq ən çox 80, body 200–450 simvol olsun. Notes 2–4 cümlədən ibarət olsun, ən çox 600 simvol.
 Layout yalnız text, bullets, columns və statement ola bilər. Məqamları iki sətir keçidi ilə ayır.
 Citations yalnız sourceId və page daxil edir. İstinad həqiqətən həmin səhifədən alınan fikrə aid olmalıdır; sourceId və page yalnız verilən sources siyahısından seçilir.

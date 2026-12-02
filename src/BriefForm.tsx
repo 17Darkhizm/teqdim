@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { AcademicBrief, audiences, purposes } from "./model";
 import { GraduationCap } from "lucide-react";
 
@@ -8,6 +9,12 @@ export default function BriefForm({
   value: AcademicBrief;
   onChange: (brief: AcademicBrief) => void;
 }) {
+  const needsSchool =
+    value.purpose === "defense" || value.purpose === "coursework";
+  const [schoolOpen, setSchoolOpen] = useState(needsSchool);
+  useEffect(() => {
+    if (needsSchool) setSchoolOpen(true);
+  }, [needsSchool]);
   function update<K extends keyof AcademicBrief>(
     key: K,
     field: AcademicBrief[K],
@@ -84,8 +91,15 @@ export default function BriefForm({
         maxLength={160}
         onChange={(e) => update("goal", e.target.value)}
       />
-      <details className="academic-details">
-        <summary>Universitet, müəllim və qrup əlavə et</summary>
+      <details className="academic-details" open={schoolOpen}>
+        <summary
+          onClick={(event) => {
+            event.preventDefault();
+            setSchoolOpen((open) => !open);
+          }}
+        >
+          Universitet, müəllim və qrup əlavə et
+        </summary>
         <label htmlFor="institution">Universitet / təhsil müəssisəsi</label>
         <input
           id="institution"

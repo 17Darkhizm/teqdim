@@ -12,7 +12,9 @@ import {
   visibleSlideText,
   withClippedIssues,
   wordCount,
+  AcademicBrief,
 } from "./model";
+import { readinessIssues } from "./refine";
 
 export function filterSlides(
   slides: Slide[],
@@ -22,11 +24,15 @@ export function filterSlides(
   references: Reference[] = [],
   design?: DesignSettings,
   clipped?: ReadonlySet<string>,
+  brief?: AcademicBrief,
 ) {
   const needle = query.trim().toLocaleLowerCase("az");
   const issues = new Set(
     withClippedIssues(
-      inspectDeck(slides, references, design),
+      [
+        ...inspectDeck(slides, references, design),
+        ...readinessIssues(slides, references, brief),
+      ],
       slides,
       clipped,
     ).map((issue) => issue.slideId),

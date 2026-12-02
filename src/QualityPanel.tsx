@@ -19,6 +19,7 @@ import {
   visibleSlideText,
   withClippedIssues,
 } from "./model";
+import { questionCount, readinessIssues } from "./refine";
 
 export default function QualityPanel({
   slides,
@@ -40,7 +41,7 @@ export default function QualityPanel({
   onSplitOverflow: () => void;
 }) {
   const issues = withClippedIssues(
-    inspectDeck(slides, references, design),
+    [...inspectDeck(slides, references, design), ...readinessIssues(slides, references, brief)],
     slides,
     clipped,
   );
@@ -51,6 +52,7 @@ export default function QualityPanel({
     { id: "placeholder", name: "Slaydda qalan nümunə mətnləri" },
     { id: "citation", name: "İstinadlar" },
     { id: "data", name: "Struktur məlumatları" },
+    { id: "readiness", name: "Çıxışa hazırlıq" },
   ];
   const visibleIssues =
     kind === "all" ? issues : issues.filter((issue) => issue.kind === kind);
@@ -97,6 +99,9 @@ export default function QualityPanel({
         <Clock3 size={12} />
         Vaxt 110 söz/dəqiqə üzrə təxmini hesablanır.
       </p>
+      {brief?.purpose === "seminar" && (
+        <p className="duration-hint">Müzakirə sualları: {questionCount(slides)}</p>
+      )}
       {brief && (
         <p
           className={`time-budget ${minutes > brief.targetMinutes ? "over" : ""}`}

@@ -50,7 +50,7 @@ function readBrief(b) {
   if (b === undefined) return undefined;
   if (!object(b)) throw invalid('Təqdimat məlumatları düzgün deyil.');
   exactKeys(b, ['purpose', 'audience', 'targetMinutes', 'goal', 'institution', 'teacher', 'group']);
-  if (!['seminar', 'coursework', 'project'].includes(b.purpose) || !['classmates', 'teacher', 'general'].includes(b.audience) || ![3, 5, 7, 10, 15, 20].includes(b.targetMinutes)) throw invalid('Təqdimat məqsədi, auditoriya və ya müddət düzgün deyil.');
+  if (!['seminar', 'coursework', 'project', 'defense'].includes(b.purpose) || !['classmates', 'teacher', 'general'].includes(b.audience) || ![3, 5, 7, 10, 15, 20].includes(b.targetMinutes)) throw invalid('Təqdimat məqsədi, auditoriya və ya müddət düzgün deyil.');
   // Identity fields are checked but never sent to the AI provider.
   for (const [key, limit] of [['institution', 120], ['teacher', 90], ['group', 40]]) text(b[key] ?? '', 'Akademik məlumat', limit);
   return { purpose: b.purpose, audience: b.audience, targetMinutes: b.targetMinutes, goal: text(b.goal ?? '', 'Məqsəd', 160) };

@@ -54,7 +54,7 @@ AI alətlərinin öz quraşdırılması və hesabı ayrıdır. Tətbiqin yerli s
 - Dizayn qalereyası, şrift/ölçü/dekor ayarları, açıq və qaranlıq interfeys.
 - Təqdimat və məşq rejimi, vaxtölçən və klaviatura idarələri.
 - Yerli qaralama, kitabxana və `.teqdim.json` ehtiyat nüsxəsi.
-- Redaktə edilən PowerPoint, Markdown/TXT/TSV və brauzer çapı ilə PDF.
+- Redaktə edilən PowerPoint, slayd keçidləri, Markdown/TXT/TSV və brauzer çapı ilə PDF.
 
 ## Əmrlər
 

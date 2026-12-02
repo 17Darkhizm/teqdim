@@ -111,7 +111,7 @@ export type Project = {
   brief?: AcademicBrief;
 };
 export type AcademicBrief = {
-  purpose: "seminar" | "coursework" | "project";
+  purpose: "seminar" | "coursework" | "project" | "defense";
   audience: "classmates" | "teacher" | "general";
   institution: string;
   teacher: string;
@@ -139,6 +139,11 @@ export const purposes = [
     id: "project",
     name: "Layihə",
     detail: "Həlli, nəticəni və növbəti addımı göstər",
+  },
+  {
+    id: "defense",
+    name: "Buraxılış işi",
+    detail: "Müdafiədə nəticəni və sualları saxla",
   },
 ] as const;
 export const audiences = [
@@ -764,7 +769,7 @@ export const wordCount = (text: string) =>
 export type QualityIssue = {
   slideId: string;
   index: number;
-  kind: "empty" | "length" | "placeholder" | "citation" | "data";
+  kind: "empty" | "length" | "placeholder" | "citation" | "data" | "readiness";
   message: string;
 };
 export function inspectDeck(
@@ -895,7 +900,33 @@ export function createManualDeck(
   brief: AcademicBrief = defaultBrief,
 ): Slide[] {
   if (!topic.trim()) throw new Error("Əvvəlcə təqdimatın mövzusunu yaz.");
-  return [createCover(topic.trim(), brief), createBlock("closing")];
+  const name = topic.trim();
+  const cover = createCover(name, brief);
+  if (brief.purpose === "seminar") return [cover, createBlock("closing")];
+  const slides: Slide[] = [
+    cover,
+    brief.purpose === "project" ? createBlock("problem") : createBlock("plan"),
+  ];
+  if (brief.purpose === "defense")
+    slides.push({
+      id: uid(),
+      title: "Müdafiə sualları",
+      body: "Gözlədiyin sualı və qısa cavabı buraya yaz.",
+      layout: "text",
+    });
+  if (brief.purpose === "coursework") slides.push(createBlock("statement"));
+  const closing = createBlock("closing");
+  if (brief.purpose === "defense")
+    closing.body =
+      "Müdafiənin əsas nəticəsini, məhdudiyyətini və gözlədiyin sualı buraya yaz.";
+  else if (brief.purpose === "coursework")
+    closing.body =
+      "İşin əsas nəticəsini, məhdudiyyətlərini və təkliflərini buraya yaz.";
+  else if (brief.purpose === "project")
+    closing.body =
+      "Layihənin nəticəsini, sınaqdan öyrəndiklərini və növbəti addımı buraya yaz.";
+  slides.push(closing);
+  return slides;
 }
 export function createSlides(
   topic: string,
@@ -976,7 +1007,9 @@ export function createSlides(
         ? "İşin əsas nəticəsini, məhdudiyyətlərini və təkliflərini buraya yaz."
         : brief?.purpose === "project"
           ? "Layihənin nəticəsini, sınaqdan öyrəndiklərini və növbəti addımı buraya yaz."
-          : "Əsas nəticələrini və müzakirə sualını buraya yaz.",
+          : brief?.purpose === "defense"
+            ? "Müdafiənin əsas nəticəsini, məhdudiyyətini və gözlədiyin sualı buraya yaz."
+            : "Əsas nəticələrini və müzakirə sualını buraya yaz.",
     layout: "text",
   });
   slides.push(...sourcesSlides(references));
@@ -1633,7 +1666,73 @@ export async function exportPptx(project: Project) {
         align: "right",
       });
   });
-  await pptx.writeFile({
-    fileName: `${safeFileName(project.topic)}.pptx`,
-  });
+  const fileName = `${safeFileName(project.topic)}.pptx`;
+  const raw = (await pptx.write({ outputType: "uint8array" })) as Uint8Array;
+  const packed = await addSlideTransitions(raw);
+  await savePptx(fileName, packed);
+}
+
+const SLIDE_TRANSITIONS = [
+  '<p:transition spd="med"><p:fade/></p:transition>',
+  '<p:transition spd="med" dir="l"><p:push/></p:transition>',
+  '<p:transition spd="med" dir="l"><p:wipe/></p:transition>',
+];
+
+/** pptxgenjs does not write slide motion. Each visible slide gets a click transition. */
+async function addSlideTransitions(bytes: Uint8Array): Promise<Uint8Array> {
+  const { default: JSZip } = await import("jszip");
+  const zip = await JSZip.loadAsync(bytes);
+  const names = Object.keys(zip.files)
+    .filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name))
+    .sort(
+      (a, b) =>
+        Number(a.match(/slide(\d+)\.xml$/)?.[1]) -
+        Number(b.match(/slide(\d+)\.xml$/)?.[1]),
+    );
+  await Promise.all(
+    names.map(async (name, index) => {
+      const file = zip.file(name);
+      if (!file) return;
+      const xml = await file.async("string");
+      if (xml.includes("<p:transition")) return;
+      const end = xml.lastIndexOf("</p:sld>");
+      if (end < 0) return;
+      const motion = SLIDE_TRANSITIONS[index % SLIDE_TRANSITIONS.length];
+      zip.file(name, xml.slice(0, end) + motion + xml.slice(end));
+    }),
+  );
+  return zip.generateAsync({ type: "uint8array" });
+}
+
+async function savePptx(fileName: string, bytes: Uint8Array) {
+  if (typeof window !== "undefined") {
+    const copy = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(copy).set(bytes);
+    const blob = new Blob([copy], {
+      type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.download = fileName;
+    link.dataset.interception = "off";
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+      link.remove();
+    }, 100);
+    return;
+  }
+  const fs = (
+    globalThis as {
+      process?: {
+        getBuiltinModule?: (name: string) => {
+          writeFileSync: (path: string, data: Uint8Array) => void;
+        };
+      };
+    }
+  ).process?.getBuiltinModule?.("node:fs");
+  if (!fs) throw new Error("PowerPoint faylı yazılmadı.");
+  fs.writeFileSync(fileName, bytes);
 }
