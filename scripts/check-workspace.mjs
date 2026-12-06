@@ -210,17 +210,22 @@ async function importJson(text) {
 await importJson(json);
 assert.equal(document.querySelectorAll('.project-card').length, 3);
 assert.ok(document.querySelector('.library-message').textContent.includes('əlavə edildi'));
+await importJson(JSON.stringify([{ type: 'title', title: 'Dəst mövzusu', subtitle: 'Alt' }]));
+assert.equal(document.querySelectorAll('.project-card').length, 4);
+assert.ok(document.querySelector('.library-message').textContent.includes('Dəst redaktora açıldı'));
+assert.ok(document.body.textContent.includes('Morph-lu PowerPoint'));
 await importJson('{broken');
-assert.equal(document.querySelectorAll('.project-card').length, 3);
+assert.equal(document.querySelectorAll('.project-card').length, 4);
 assert.ok(document.querySelector('.library-message').textContent.includes('JSON'));
 const originalSetItem = dom.window.Storage.prototype.setItem;
 try {
  dom.window.Storage.prototype.setItem = function(key,value) { if(key === PROJECTS_KEY) throw new Error('quota'); return originalSetItem.call(this,key,value); };
  await importJson(json);
- assert.equal(document.querySelectorAll('.project-card').length, 3);
+ assert.equal(document.querySelectorAll('.project-card').length, 4);
  assert.ok(document.querySelector('.library-message').textContent.includes('yaddaşı doludur'));
 } finally { dom.window.Storage.prototype.setItem = originalSetItem; }
 
+await search('intellekt');
 await click(document.querySelector('.project-preview'));
 assert.ok(document.querySelector('.editor-center'));
 assert.equal(button('Geri al').disabled, true, 'Başqa layihədə əvvəlki tarixçə açılmamalıdır');

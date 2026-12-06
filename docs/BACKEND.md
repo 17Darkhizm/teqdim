@@ -11,12 +11,12 @@ API açarı yalnız serverin mühit dəyişənində saxlanır, brauzerə çıxm�
 
 | | AI planı | Slayd köməkçisi |
 | --- | --- | --- |
-| Göndərilir | mövzu, material, sənədlərdən çıxarılmış səhifə mətnləri, slayd sayı, məqsəd, auditoriya, hədəf müddət | mövzu, məqsəd, auditoriya, hədəf müddət, seçilən slaydın başlığı, mətni, çıxış qeydləri, düzülüşü (cədvəl/diaqram slaydında görünən mətn), yalnız bu slaydın istinad etdiyi səhifələr |
-| Göndərilmir | ilkin fayllar, fayl adları, «Hazırlayan», universitet, müəllim, qrup | eyni sahələr və digər slaydlar |
+| Göndərilir | mövzu, material, materialın qısa başlanğıcı (Vikipediya və Wikimedia Commons axtarışına), sənədlərdən çıxarılmış səhifə mətnləri, slayd sayı, məqsəd, auditoriya, hədəf müddət | mövzu, məqsəd, auditoriya, hədəf müddət, seçilən slaydın başlığı, mətni, çıxış qeydləri, düzülüşü (cədvəl/diaqram slaydında görünən mətn), yalnız bu slaydın istinad etdiyi səhifələr |
+| Göndərilmir | ilkin fayllar, fayl adları, «Hazırlayan», universitet, müəllim, qrup, şəkil faylının özü (modelə) | eyni sahələr, digər slaydlar və kənar axtarış |
 
 Brauzer universitet, müəllim və qrup sahələrini sorğuya əlavə etmir. Fayl adı yerli API üçün ümumi etiketlə əvəzlənir. İstinadın əsl adı redaktorda yerli sənəddən götürülür.
 
-Sorğu yalnız razılıq qutusu işarələnəndə və düymə basılanda gedir. Slayd köməkçisində seçilən slayd və ya göndəriləcək məlumat dəyişəndə razılıq yenidən alınır. Gözləyən sorğu ləğv olunur və əvvəlki təklif bağlanır.
+Sorğu yalnız razılıq qutusu işarələnəndə və düymə basılanda gedir. AI planında mövzu və materialın qısa başlanğıcı Vikipediya və Wikimedia Commons-a da gedir. Gələn mətn ayrıca slayda yazılır, azad lisenziyalı şəkil məzmun slaydına qoyulur. Axtarış alınmasa plan öz materialınla davam edir. Yalnız mövzu yazıbsansa və kənardan da heç nə gəlmirsə, plan dayanır və bir neçə cümlə əlavə etməyin istənilir. Slayd köməkçisi kənara axtarış göndərmir. Slayd köməkçisində seçilən slayd və ya göndəriləcək məlumat dəyişəndə razılıq yenidən alınır. Gözləyən sorğu ləğv olunur və əvvəlki təklif bağlanır.
 
 ## Quraşdırma
 

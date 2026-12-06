@@ -1,0 +1,24 @@
+[
+  {
+    "type": "title",
+    "title": "Su dövranı",
+    "subtitle": "Nümunə dəst. Bu slaydlar dərs materialı deyil."
+  },
+  {
+    "type": "bullets",
+    "kicker": "Nümunə",
+    "title": "Üç addım",
+    "lead": "Su buxarı, bulud və yağış bir dövrədir. Bu cümlə nümunədir, dərs faktı deyil.",
+    "points": [
+      "Su buxarlanır",
+      "Bulud əmələ gəlir",
+      "Yağış yerə qayıdır"
+    ],
+    "notes": "Bunu nümunə kimi danış. Mənbə göstərmə, çünki bu sınaq mətnidir. Üçüncü cümlə də nümunədir."
+  },
+  {
+    "type": "thanks",
+    "title": "Nümunənin sonu",
+    "sub": "Burada sual slaydı yoxdur."
+  }
+]

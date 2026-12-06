@@ -1,10 +1,11 @@
 import { readConfig } from './config.mjs';
 import { createApiServer } from './app.mjs';
+import { gatherOutside } from './search.mjs';
 
 let api;
 try {
   const config = readConfig();
-  api = createApiServer(config);
+  api = createApiServer(config, { search: gatherOutside });
   api.server.on('error', error => {
     console.error(error.code === 'EADDRINUSE' ? 'API portu məşğuldur. API_PORT dəyərini yoxla.' : 'API serverini başlatmaq mümkün olmadı.');
     process.exitCode = 1;

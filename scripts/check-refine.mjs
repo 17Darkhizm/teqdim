@@ -9,7 +9,7 @@ import { validateInput } from "../server/schema.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const out = path.join(root, ".checks", "refine");
 await fs.mkdir(out, { recursive: true });
-for (const name of ["model.ts", "storage.ts", "backup.ts", "refine.ts", "authoring.ts"]) {
+for (const name of ["model.ts", "storage.ts", "backup.ts", "refine.ts", "authoring.ts", "deckImport.ts"]) {
   let code = ts.transpileModule(
     await fs.readFile(path.join(root, "src", name), "utf8"),
     {
@@ -30,6 +30,8 @@ const model = await load("model.mjs");
 const backup = await load("backup.mjs");
 const refine = await load("refine.mjs");
 const authoring = await load("authoring.mjs");
+const deckImport = await load("deckImport.mjs");
+const storage = await load("storage.mjs");
 
 const material =
   "Birinci abzas öz materialındır və fakt uydurmur.\n\nİkinci abzas da yalnız istifadəçinin mətnidir.";
@@ -183,4 +185,27 @@ assert.equal(refine.readLastTheme(), "noir");
 refine.rememberTheme("yox");
 assert.equal(refine.readLastTheme(), null);
 
-console.log("Keçdi: buraxılış işi, şablon, sitat və rəqəm yoxlaması, çıxış qeydləri, vərəq münaqişəsi, canlı AI ünvanı.");
+const opened = deckImport.projectFromFile(JSON.stringify([
+  { type: "title", title: "Dəst mövzusu", subtitle: "Alt başlıq" },
+  { type: "compare", title: "Yan-yana", left: { h: "Sol", points: ["Bir"] }, right: { h: "Sağ", points: ["İki"] } },
+  { type: "image", title: "Şəkil", image: "agac", caption: "Ağac", points: ["Gövdə", "Yarpaq"] },
+]));
+assert.equal(opened.source, "deck");
+assert.equal(storage.isProject(opened.project), true);
+assert.equal(opened.project.topic, "Dəst mövzusu");
+assert.equal(opened.project.slides[0].layout, "cover");
+assert.equal(opened.project.slides[0].body, "Alt başlıq");
+assert.equal(opened.project.slides[1].layout, "comparison");
+assert.equal(opened.project.slides[1].comparison.left, "Bir");
+assert.equal(opened.project.slides[1].comparison.right, "İki");
+assert.match(opened.project.slides[2].body, /Şəkil açarı: agac/);
+const bundled = deckImport.projectFromFile(JSON.stringify({
+  meta: { theme: "paper", title: "Kağız dəst", student: "Nümunə tələbə", subject: "Fənn", teacher: "Nümunə müəllim" },
+  slides: [{ type: "title", title: "Kağız dəst" }, { type: "thanks", title: "Son" }],
+}));
+assert.equal(bundled.project.theme, "sage");
+assert.equal(bundled.project.author, "Nümunə tələbə");
+assert.equal(bundled.project.brief.teacher, "Nümunə müəllim");
+assert.equal(backup.decodeBackup(backup.encodeBackup(bundled.project)).topic, "Kağız dəst");
+
+console.log("Keçdi: buraxılış işi, şablon, sitat və rəqəm yoxlaması, çıxış qeydləri, vərəq münaqişəsi, canlı AI ünvanı, deck.json açılışı.");

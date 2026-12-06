@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { readConfig } from '../server/config.mjs';
 import { contentCount, validateAssistInput, validateAssistOutput, validateInput, validateOutput } from '../server/schema.mjs';
 import { createDeepseek, createDeepseekAssist, DEEPSEEK_URL, readBoundedJson } from '../server/deepseek.mjs';
+import { gatherOutside, searchQuery } from '../server/search.mjs';
 import { createApiServer, BODY_LIMIT } from '../server/app.mjs';
 
 // Real loopback HTTP transport + injected provider. Never call a paid external API.
@@ -44,8 +45,10 @@ for (const bad of [{ slides: [] }, { slides: [slide(0)] }, { slides: Array.from(
   { slides: output.slides.map(s => ({ ...s, title: '' })) }, { slides: output.slides.map(s => ({ ...s, citations: 'ref' })) }, { slides: 'x' }])
   assert.throws(() => validateOutput(bad, parsed), error => error.status === 502 && error.code === 'INVALID_AI_OUTPUT');
 
-for (const change of [{ consent: false }, { count: 80 }, { count: 3 }, { topic: '' }, { topic: 'x'.repeat(161) }, { material: 'x'.repeat(12001) }, { material: 'a\u0000b' }, { extra: 'unknown' }, { references: [input.references[0], input.references[0]] }, { references: [{ ...input.references[0], pages: [{ number: 2, text: 'x' }] }] }, { references: [], material: '' }])
+for (const change of [{ consent: false }, { count: 80 }, { count: 3 }, { topic: '' }, { topic: 'x'.repeat(161) }, { material: 'x'.repeat(12001) }, { material: 'a\u0000b' }, { extra: 'unknown' }, { references: [input.references[0], input.references[0]] }, { references: [{ ...input.references[0], pages: [{ number: 2, text: 'x' }] }] }])
   assert.throws(() => validateInput({ ...input, ...change }), error => error.status === 400);
+const topicOnly = validateInput({ ...input, references: [], material: '' });
+assert.equal(topicOnly.material, ''); assert.equal(topicOnly.references.length, 0);
 assert.throws(() => validateInput({ ...input, material: 'x'.repeat(12001) }), error => error.message.includes('12000 simvol limitini aşır'));
 assert.throws(() => validateInput({ ...input, material: 'a\u0007b' }), error => error.message.includes('idarəetmə simvolu'));
 const brief = { purpose: 'seminar', audience: 'teacher', targetMinutes: 5, goal: 'İzah', teacher: 'Şəxsi müəllim adı', institution: 'Məktəb', group: '101' };
@@ -110,6 +113,16 @@ const twelve = createDeepseek({ apiKey: secret, fetchImpl: async (_url, options)
   return Response.json({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ slides: Array.from({ length: 10 }, (_, i) => slide(i)) }) } }] });
 } });
 assert.equal((await twelve(validateInput({ ...input, count: 12 }))).slides.length, 11);
+await assert.rejects(createDeepseek({ apiKey: 'secret', fetchImpl: async () => { throw new Error('çağırılmamalıdır'); } })(topicOnly), error => error.code === 'SOURCE_REQUIRED');
+let webUser;
+const withFindings = createDeepseek({ apiKey: secret, fetchImpl: async (_url, options) => {
+  webUser = JSON.parse(JSON.parse(options.body).messages[1].content);
+  return Response.json({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ slides: Array.from({ length: 4 }, (_, i) => ({ title: `Başlıq ${i + 1}`, body: 'İstifadə materialına əsaslanan izah.', notes: 'Öz fikrini izah et.', layout: 'text', citations: [] })) }) } }] });
+} });
+const foundPlan = await withFindings({ ...topicOnly, outside: { extracts: [{ title: 'Fotosintez', url: 'https://az.wikipedia.org/wiki/Fotosintez', text: 'Bitkilər işığı istifadə edir.' }], images: [{ data: 'şəkil-baytı' }] } });
+assert.equal(webUser.webFindings[0].title, 'Fotosintez');
+assert.ok(!JSON.stringify(webUser).includes('şəkil-baytı'), 'Şəkil baytı modelə getmir');
+assert.ok(foundPlan.warnings.some(warning => warning.includes('Fotosintez')));
 await assert.rejects(createDeepseek({ apiKey: '' })(parsed), error => error.code === 'AI_NOT_CONFIGURED');
 for (const [status, code] of [[401, 'AI_AUTH_FAILED'], [402, 'AI_BALANCE_REQUIRED'], [429, 'AI_RATE_LIMITED'], [500, 'AI_UNAVAILABLE'], [503, 'AI_UNAVAILABLE'], [400, 'AI_REQUEST_REJECTED'], [422, 'AI_REQUEST_REJECTED']]) {
   const run = createDeepseek({ apiKey: secret, fetchImpl: async () => new Response('private upstream body ' + secret, { status }) });
@@ -217,5 +230,32 @@ try {
   await assert.rejects(inFlight); await new Promise(resolve => setTimeout(resolve, 30)); assert.equal(aborted, true);
   assert.ok(logs.some(log => log.code === 'REQUEST_CANCELLED' && log.status === null), 'Ləğv edilmiş sorğu loqda status olmadan qeyd olunur');
   assert.ok(!JSON.stringify(logs).includes(secret)); assert.ok(!JSON.stringify(logs).includes(input.material)); assert.ok(!JSON.stringify(logs).includes('Uzun mətn'));
+  let seenOutside;
+  const searching = await launch({}, async (value) => { seenOutside = value.outside; return result; }, { search: async () => ({ extracts: [{ title: 'Sınaq', url: 'https://az.wikipedia.org/wiki/Sınaq', text: 'Parça.' }], images: [] }) });
+  const searched = await (await send(searching.base)).json();
+  assert.equal(seenOutside.extracts[0].title, 'Sınaq'); assert.equal(searched.web.extracts[0].url, 'https://az.wikipedia.org/wiki/Sınaq');
+  const quiet = await launch({}, async () => result, { search: async () => { throw new Error('şəbəkə ' + secret); } });
+  assert.equal((await send(quiet.base)).status, 200, 'Kənar axtarış alınmasa plan davam edir');
+  assert.ok(!JSON.stringify(logs).includes('şəbəkə'));
 } finally { await Promise.all(servers.map(api => api.close())); }
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+const outside = await gatherOutside({ topic: 'Süni intellekt', material: 'təhsildə rolu ' + 'x'.repeat(400) }, undefined, async (url) => {
+  const address = String(url);
+  if (address.includes('az.wikipedia.org') && address.includes('list=search')) return Response.json({ query: { search: [{ title: 'Süni intellekt', pageid: 7 }] } });
+  if (address.includes('pageids=7')) return Response.json({ query: { pages: { 7: { title: 'Süni intellekt', extract: 'Maşınların öyrənməsi haqqında qısa izah.', fullurl: 'https://az.wikipedia.org/wiki/S%C3%BCni_intellekt' } } } });
+  if (address.includes('commons.wikimedia.org')) return Response.json({ query: { pages: {
+    1: { title: 'File:Secret.jpg', imageinfo: [{ mime: 'image/jpeg', thumburl: 'https://evil.example/a.jpg', extmetadata: { LicenseShortName: { value: 'CC BY 4.0' } } }] },
+    2: { title: 'File:Paid.jpg', imageinfo: [{ mime: 'image/jpeg', thumburl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/paid.jpg', extmetadata: { LicenseShortName: { value: 'CC BY-NC 4.0' } } }] },
+    3: { title: 'File:Ok.png', imageinfo: [{ mime: 'image/png', thumburl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/ok.png', extmetadata: { LicenseShortName: { value: 'CC BY-SA 4.0' }, Artist: { value: '<b>Aysel</b>' }, ImageDescription: { value: 'Sinif otağı' } } }] },
+  } } });
+  if (address === 'https://upload.wikimedia.org/wikipedia/commons/thumb/ok.png') return new Response(png, { headers: { 'Content-Type': 'image/png' } });
+  throw new Error('Gözlənilməz axtarış ünvanı');
+});
+assert.equal(searchQuery('Süni intellekt', 'təhsil').includes('təhsil'), true);
+assert.equal(outside.extracts[0].title, 'Süni intellekt');
+assert.ok(outside.extracts[0].url.startsWith('https://az.wikipedia.org/wiki/'));
+assert.equal(outside.images.length, 1);
+assert.equal(outside.images[0].alt, 'Sinif otağı');
+assert.ok(outside.images[0].credit.startsWith('Aysel · CC BY-SA 4.0'));
+assert.equal(outside.images[0].width, 1);
 console.log('Keçdi: backend JSON sxemi və yumşaq yoxlama (say, uzun mətn, mənbəsiz slayd xəbərdarlıqları), uydurma istinadın rəddi, slayd köməkçisi (qısalt/aydın/qeyd, qeydlərə köçürmə), DeepSeek müqaviləsi/xətaları/timeout/ləğv, fayl adlarının gizlədilməsi, real HTTP, origin/host, body və ortaq sorğu/paralellik limitləri, məxfi məlumatı çıxarmayan cavablar və loqlar. Xarici API çağırılmadı.');

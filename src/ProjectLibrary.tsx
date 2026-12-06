@@ -10,7 +10,8 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { BACKUP_LIMIT, decodeBackup, downloadBackup } from "./backup";
+import { BACKUP_LIMIT, downloadBackup } from "./backup";
+import { projectFromFile } from "./deckImport";
 import { Project, themes, Theme } from "./model";
 import SlideView from "./SlideView";
 
@@ -82,7 +83,9 @@ export default function ProjectLibrary({
         throw new Error("Ehtiyat nüsxə ən çox 2 MB ola bilər.");
       const text = await file.text();
       if (!mounted.current) return;
-      if (!latestImport.current(decodeBackup(text)))
+      const project = projectFromFile(text);
+      const openedDeck = project.source === "deck";
+      if (!latestImport.current(project.project))
         throw new Error(
           "Brauzer yaddaşı doludur. Əvvəlcə digər təqdimatlarının ehtiyat nüsxəsini saxla.",
         );
@@ -90,7 +93,9 @@ export default function ProjectLibrary({
       setSort("recent");
       setSubjectFilter("");
       setThemeFilter("all");
-      setMessage("Ehtiyat nüsxə yeni təqdimat kimi əlavə edildi.");
+      setMessage(openedDeck
+        ? "Dəst redaktora açıldı. Şəkil faylları bu JSON-da yoxdur. Morph-lu PowerPoint yalnız öz kompüterində, npm run deck ilə yığılır."
+        : "Ehtiyat nüsxə yeni təqdimat kimi əlavə edildi.");
     } catch (error) {
       if (!mounted.current) return;
       setMessage(
@@ -283,8 +288,9 @@ export default function ProjectLibrary({
         </div>
       )}
       <p className="library-privacy">
-        Ehtiyat nüsxə .teqdim.json faylıdır. Slaydlar, çıxış qeydləri və sənədlərdən
-        çıxarılmış mətnləri saxlayır; orijinal sənəd faylları daxil edilmir.
+        Ehtiyat nüsxə .teqdim.json faylıdır. Eyni düymə deck.json dəstini də açır.
+        Şəkil faylları dəstin içində olmur. Canlı sayt Morph-lu PowerPoint yığmır;
+        o yığım öz kompüterində npm run deck ilə olur. Orijinal sənəd faylları daxil edilmir.
       </p>
     </section>
   );

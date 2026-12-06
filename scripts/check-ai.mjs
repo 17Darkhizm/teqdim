@@ -120,6 +120,13 @@ try {
   assert.deepEqual(sent.brief, expectedBrief);
   assert.equal(sent.references[0].name, 'Sənəd');
   assert.equal(docPlan.slides.length, 6); assert.equal(docPlan.slides.at(-1).title, 'İstifadə olunan materiallar');
+  const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  handler = async () => Response.json({ provider: 'deepseek', model: 'deepseek-flash', warnings: ['AI 3 əvəzinə 4 məzmun slaydı hazırladı.'], slides: docSlides(4), web: { extracts: [{ title: 'Vikipediya səhifəsi', url: 'https://az.wikipedia.org/wiki/Sınaq', text: 'Kənardan gələn izah.' }], images: [{ data: pixel, width: 1, height: 1, alt: 'Sinif', credit: 'Aysel · CC BY-SA 4.0 · Wikimedia Commons' }] } });
+  const enriched = await requestAiPlan(docInput, new AbortController().signal);
+  assert.equal(enriched.slides[1].layout, 'image');
+  assert.ok(enriched.slides[1].image.credit.includes('Aysel'));
+  assert.ok(enriched.slides.some(slide => slide.body === 'Kənardan gələn izah.'));
+  assert.equal(enriched.slides.at(-1).title, 'İstifadə olunan materiallar');
   assert.equal(docPlan.slides[1].citations[0].name, 'Mənbə.pdf'); assert.equal(docPlan.slides[1].citationReview, true);
   handler = async () => Response.json({ provider: 'deepseek', model: 'deepseek-flash', warnings: [], slides: docSlides(6) });
   await assert.rejects(requestAiPlan(docInput, new AbortController().signal), error => error.message.includes('quruluşu'));

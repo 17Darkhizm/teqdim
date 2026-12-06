@@ -1,4 +1,4 @@
-import { sourcesSlides, visibleSlideText, type AcademicBrief, type Citation, type Layout, type Reference, type Slide } from "./model";
+import { isImageAsset, sourcesSlides, visibleSlideText, type AcademicBrief, type Citation, type ImageAsset, type Layout, type Reference, type Slide } from "./model";
 
 export type AiInput = { topic: string; material: string; references: Reference[]; count: number; brief: AcademicBrief };
 export type AiPlan = { slides: Slide[]; warnings: string[]; provider: string; model: string };
@@ -71,11 +71,44 @@ function readCitations(value: unknown, references: Reference[]): Citation[] | nu
   return citations;
 }
 
+function readWeb(value: unknown): { extracts: { title: string; url: string; text: string }[]; images: ImageAsset[] } {
+  const web = value && typeof value === "object" ? (value as { extracts?: unknown; images?: unknown }) : null;
+  const extracts = Array.isArray(web?.extracts) ? web.extracts.flatMap(item => {
+    const page = item as { title?: unknown; url?: unknown; text?: unknown } | null;
+    if (!page || typeof page.title !== "string" || typeof page.url !== "string" || typeof page.text !== "string") return [];
+    const title = page.title.trim().slice(0, 160);
+    const url = page.url.trim().slice(0, 300);
+    const text = page.text.trim().slice(0, 3000);
+    return title && url.startsWith("https://") && text ? [{ title, url, text }] : [];
+  }).slice(0, 2) : [];
+  const images = Array.isArray(web?.images) ? web.images.filter(isImageAsset).slice(0, 2) : [];
+  return { extracts, images };
+}
+
+function withOutside(slides: Slide[], web: { extracts: { title: string; url: string; text: string }[]; images: ImageAsset[] }): Slide[] {
+  let image = 0;
+  const pictured = slides.map((slide, index) => {
+    if (!index || image >= web.images.length) return slide;
+    if (slide.layout && slide.layout !== "text" && slide.layout !== "bullets") return slide;
+    const found = web.images[image++];
+    return { ...slide, layout: "image" as const, image: { ...found, alt: found.alt || slide.title } };
+  });
+  const extra = web.extracts.map(page => ({
+    id: crypto.randomUUID(),
+    title: page.title,
+    body: page.text,
+    notes: `Vikipediyadan gətirilib: ${page.url}\nBu mətni təqdimatdan əvvəl yoxla.`,
+    layout: "text" as const,
+  }));
+  return [...pictured, ...extra];
+}
+
 export async function requestAiPlan(input: AiInput, signal: AbortSignal): Promise<AiPlan> {
   const value = await postJson("/api/generate", {
     topic: cleanText(input.topic), material: cleanText(input.material), count: input.count, consent: true,
     brief: cleanBrief(input.brief), references: input.references.map(cleanReference),
   }, signal);
+  const web = readWeb(value?.web);
   const raw: unknown[] = Array.isArray(value?.slides) ? value.slides : [];
   const expected = contentSlideCount(input.count, input.references.length > 0);
   if (raw.length - 1 < Math.max(2, expected - 1) || raw.length - 1 > expected + 1 || !isWarnings(value?.warnings)) throw new Error(BAD_PLAN);
@@ -90,9 +123,13 @@ export async function requestAiPlan(input: AiInput, signal: AbortSignal): Promis
     return { id: s.id, title: s.title, body: s.body, notes: s.notes || "", layout: s.layout, citations, ...(citations.length ? { citationReview: true } : {}) };
   });
   if (new Set(slides.map(slide => slide.id)).size !== slides.length) throw new Error(BAD_PLAN);
+  const outside = withOutside(slides, web);
+  const warnings = [...value.warnings];
+  if (web.extracts.length) warnings.push("Əlavə mətn Vikipediyadan gətirilib. Çıxış qeydindəki ünvanı yoxla.");
+  if (web.images.length) warnings.push("Şəkillər Wikimedia Commons-dan gətirilib. Müəllif qeydini saxla.");
   return {
-    slides: [...slides, ...sourcesSlides(input.references)],
-    warnings: value.warnings, provider: "deepseek", model: typeof value.model === "string" ? value.model : "deepseek",
+    slides: [...outside, ...sourcesSlides(input.references)],
+    warnings, provider: "deepseek", model: typeof value.model === "string" ? value.model : "deepseek",
   };
 }
 

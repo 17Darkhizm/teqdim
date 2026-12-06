@@ -32,7 +32,7 @@ function readBody(req) {
   });
 }
 
-export function createApiServer(config, { generate = createDeepseek(config), assist = createDeepseekAssist(config), now = Date.now, logger = event => process.stdout.write(JSON.stringify(event) + '\n') } = {}) {
+export function createApiServer(config, { generate = createDeepseek(config), assist = createDeepseekAssist(config), search = async () => ({ extracts: [], images: [] }), now = Date.now, logger = event => process.stdout.write(JSON.stringify(event) + '\n') } = {}) {
   // POST routes share the key check, rate limit and concurrency budget.
   const routes = {
     '/api/health': { method: 'GET' },
@@ -109,9 +109,20 @@ export function createApiServer(config, { generate = createDeepseek(config), ass
       controllers.add(controller);
       req.once('aborted', () => controller.abort());
       res.once('close', () => { if (!res.writableFinished) controller.abort(); });
-      const input = target.validate(await readBody(req));
+      let input = target.validate(await readBody(req));
+      if (req.url === '/api/generate') {
+        try {
+          const outside = await search(input, controller.signal);
+          const extracts = Array.isArray(outside?.extracts) ? outside.extracts : [];
+          const images = Array.isArray(outside?.images) ? outside.images : [];
+          if (extracts.length || images.length) input = { ...input, outside: { extracts, images } };
+        } catch (error) {
+          if (controller.signal.aborted) throw error;
+        }
+      }
       const result = await target.run(input, controller.signal);
-      if (!controller.signal.aborted) send(200, { ...result, requestId });
+      const web = input.outside ? { extracts: input.outside.extracts, images: input.outside.images } : undefined;
+      if (!controller.signal.aborted) send(200, { ...result, ...(web ? { web } : {}), requestId });
       else code = 'REQUEST_CANCELLED';
     } catch (error) {
       const safe = error instanceof ApiError ? error : new ApiError(500, 'INTERNAL_ERROR', 'Serverdə gözlənilməz xəta baş verdi.');

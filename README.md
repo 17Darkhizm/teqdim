@@ -48,20 +48,23 @@ AI alətlərinin öz quraşdırılması və hesabı ayrıdır. Tətbiqin yerli s
 ## İmkanlar
 
 - Mətn və üçədək sənəddən plan, mənbə istinadları və çıxış qeydləri.
-- İstəyə bağlı DeepSeek: AI planı və seçilən slayd üçün «Qısalt», «Aydın yaz», «Çıxış qeydi yaz». Nəticə önizləmədən sonra tətbiq olunur, geri alınır ([docs/BACKEND.md](docs/BACKEND.md)).
+- İstəyə bağlı DeepSeek: AI planı və seçilən slayd üçün «Qısalt», «Aydın yaz», «Çıxış qeydi yaz». Plan zamanı mövzu Vikipediya və Wikimedia Commons-da axtarılır; gələn mətn və azad şəkil əlavə olunur. Nəticə önizləmədən sonra tətbiq olunur, geri alınır ([docs/BACKEND.md](docs/BACKEND.md)).
 - 10 dizayn, 10 düzülüş; cədvəl, diaqram, müqayisə, mərhələlər və şəxsi şəkil.
 - Əlavə etmə, bölmə, surət, sıralama, gizlətmə, geri alma və toplu mətn əvəzləmə.
 - Dizayn qalereyası, şrift/ölçü/dekor ayarları, açıq və qaranlıq interfeys.
 - Təqdimat və məşq rejimi, vaxtölçən və klaviatura idarələri.
 - Yerli qaralama, kitabxana və `.teqdim.json` ehtiyat nüsxəsi.
 - Redaktə edilən PowerPoint, slayd keçidləri, Markdown/TXT/TSV və brauzer çapı ilə PDF.
+- Uzun universitet dəsti ayrıca mühərriklə yığılır: `deck.json` və `meta.json` yaz, sonra `npm run deck -- qovluq`. Brauzerdəki `.teqdim.json` faylını `npm run deck:import -- fayl qovluq` ilə dəstə çevirmək olar. `deck.json` faylını isə «Ehtiyat nüsxəni aç» düyməsi redaktorda açır. Canlı sayt Morph-lu PowerPoint yığmır. Termin slaydı, çıxış müddətinin təxmini və 64 rəng var. `paper` açıq akademik səthdir. `emerald` ailəsi və `paper` Morph keçidi işlədir. Sxem `engine/SCHEMA.md`-dədir. İlk dəfə `engine` qovluğunda `npm ci` lazımdır.
 
 ## Əmrlər
 
 ```sh
 npm run dev      # Yerli inkişaf serveri, 5174 portu
 npm run api      # İstəyə bağlı AI serveri (DeepSeek), 8787 portu
-npm run check    # Bütün 13 yoxlama skripti
+npm run check    # Bütün yoxlama skriptləri
+npm run deck -- qovluq   # deck.json dəstini PowerPoint-ə yığır
+npm run deck:import -- fayl.teqdim.json qovluq   # ehtiyat nüsxəni dəstə çevirir
 npm run build    # TypeScript və dist/ yığımı
 npm run preview  # Hazır yığımı yerli açmaq
 ```

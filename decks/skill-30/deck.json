@@ -1,0 +1,390 @@
+[
+  {
+    "type": "title",
+    "title": "Təqdim dəst mühərriki",
+    "subtitle": "Skillin son halı ilə yığılmış nümunə. Dərs təhvili deyil.",
+    "notes": "Bu dəst skillin öz qaydası ilə yığılıb. Mövzu mühərrikin özüdür, çünki ayrıca dərs brifi verilməyib. Tələbə və müəllim adı brifdə olmadığı üçün nümunə kimi yazılıb. Faktlar koddan və skill mətnindən götürülüb."
+  },
+  {
+    "type": "agenda",
+    "kicker": "Plan",
+    "title": "Otuz slaydın xəritəsi",
+    "items": [
+      "Mühərrik nə edir",
+      "Beş tema",
+      "İş sırası",
+      "Slaydın quruluşu",
+      "Morph dairələri",
+      "Yoxlama",
+      "Canlı sayt",
+      "Mənbə"
+    ],
+    "notes": "Plan səkkiz bənddir. Hər bənd sonrakı bölmənin adıdır. Sıra skilldəki iş sırasına uyğundur. Axırda mənbə slaydı gəlir, sual slaydı yoxdur."
+  },
+  {
+    "type": "section",
+    "num": "01",
+    "title": "Mühərrik nə edir",
+    "sub": "Dəst faylından PowerPoint-ə",
+    "notes": "Birinci bölmə mühərrikin işini ayırır. O, redaktorun özü deyil. Qısa təqdimat brauzerdə qalır. Uzun dəst bu yığımla çıxır."
+  },
+  {
+    "type": "stats",
+    "kicker": "Saylar",
+    "title": "Koddan gələn saylar",
+    "lead": "Bu rəqəmlər istifadəçi sayı deyil. Onlar mühərrikin və redaktorun öz limitləridir.",
+    "stats": [
+      { "v": "5", "l": "Rəng teması" },
+      { "v": "22", "l": "Slayd düzülüşü" },
+      { "v": "30", "l": "Bu nümunənin slaydı" },
+      { "v": "80", "l": "Redaktorun slayd həddi" }
+    ],
+    "note": "Mənbə: engine/themes.js, engine/SCHEMA.md, src/model.ts",
+    "notes": "Beş tema themes faylında sayılır. İyirmi iki düzülüş sxem cədvəlindədir. Otuz bu dəstin öz slaydıdır. Səksən redaktorun açdığı ən çox slayddır."
+  },
+  {
+    "type": "theory",
+    "kicker": "Sərhəd",
+    "title": "Mətn haradan gəlir",
+    "text": [
+      "Mühərrik cümlə uydurmur. Slayd yazısı brifdən, istifadəçinin materialından və açılmış mənbədən gəlir. Tapılmayan rəqəm, il və sitat boş saxlanır.",
+      "Bu dəstin mövzusu mühərrikin özüdür. Ona görə cümlələr skill mətnindən və layihə kodundan götürülüb. Başqa tələbənin brifi və dəsti bura köçürülməyib."
+    ],
+    "box": { "h": "Nümunə", "t": "Tələbə və müəllim sahəsi brifdə boş idi. Ona görə titulda Nümunə yazılıb." },
+    "notes": "Nəzəri slayd iki abzasdır. Sağdakı qutu boş sahənin niyə nümunə adlandığını deyir. Bu, uydurma tərcümeyi-hal deyil. Mənbə bu söhbətin brifidir."
+  },
+  {
+    "type": "define",
+    "kicker": "Termin",
+    "title": "Dörd əsas termin",
+    "lead": "Adlar skillin qovluq müqaviləsindən gəlir. Hər biri bir faylın və ya keçidin işidir.",
+    "terms": [
+      { "h": "Dəst faylı", "t": "Slaydların massividir. Hər obyektin type sahəsi düzülüşü seçir." },
+      { "h": "Meta faylı", "t": "Tema, başlıq, fənn, müəllim, tələbə və çıxış adını saxlayır." },
+      { "h": "Skill", "t": "Agentə iş sırasını öyrədir. Mühərrik özü mətn axtarmır." },
+      { "h": "Morph", "t": "Eyni adlı obyekt slayddan slayda yerini dəyişir. Keçid axıcı görünür." }
+    ],
+    "notes": "Dörd termin ayrıca öyrənilir. Dəst faylı slaydları saxlayır. Meta faylı adları saxlayır. Skill və Morph isə yazı ilə keçidi ayırır."
+  },
+  {
+    "type": "cards",
+    "kicker": "Tema",
+    "title": "Beş rəng teması",
+    "lead": "Tema meta faylında seçilir. Kağız və zümrüd hər keçiddə Morph işlədir.",
+    "cards": [
+      { "h": "cyber", "t": "Tünd fon, neon xətt. Bölmə və son slaydda glitter keçidi var." },
+      { "h": "gold", "t": "İsti metal ton. Bölmə keçidi shred üslubundadır." },
+      { "h": "ember", "t": "İsti qırmızı ton. Bölmə keçidi flash üslubundadır." },
+      { "h": "emerald", "t": "Tünd yaşıl. Birinci slayddan sonra hər keçid Morph-dur." },
+      { "h": "paper", "t": "Açıq kağız. Bu dəst ondadır. Keçidlər də Morph-dur." }
+    ],
+    "notes": "Beş ad themes faylındakı açarlardır. Bu nümunə paper seçir, çünki skill sakit dərs üçün onu göstərir. Emerald da Morph işlədir. Cyber, gold və ember bölmədə başqa keçid saxlayır."
+  },
+  {
+    "type": "steps",
+    "kicker": "Sıra",
+    "title": "Dərsin iş sırası",
+    "lead": "Skill əvvəl brifi oxuyur, sonra faylı yazır. Yoxlama yığımdan əvvəl dayanır.",
+    "steps": [
+      { "h": "Brif", "t": "Mövzu, fənn, müəllim, tələbə və slayd sayı buradan gəlir." },
+      { "h": "Dəst", "t": "Slaydlar sxemə görə yazılır. Eyni düzülüş üç dəfə ardıcıl gəlmir." },
+      { "h": "Yoxlama", "t": "Xəta varsa fayl yazılmır. Xəbərdarlıq yazılır, yığım davam edir." },
+      { "h": "Yığım", "t": "npm run deck qovluğu PowerPoint-ə çevirir." }
+    ],
+    "notes": "Dörd addım skillin iş sırasının qısasıdır. Brif olmadan ad uydurulmur. Dəst sxemə sığmalıdır. Yoxlama xətanı dayandırır. Yığım yerli kompüterdə qalır."
+  },
+  {
+    "type": "bullets",
+    "kicker": "Sərhəd",
+    "title": "Nə yazmaq olmaz",
+    "lead": "Skill faktı mənbəsiz buraxmır. Boş saxlamaq, səhv rəqəm yazmaqdan düzgündür.",
+    "points": [
+      "Başqa təqdimatın adını və brifini köçürmə",
+      "Mənbəsiz rəqəm, il və sitat yazma",
+      "Canlı saytda mühərrik işləyir demə",
+      "Şəxsi dəsti nümunə məzmunu kimi paylaşma"
+    ],
+    "note": "Tapılmayan fakt boş qalır.",
+    "notes": "Bu dörd qadağa skillin sərhəd bölməsindədir. Ad yalnız bu işin brifindən gəlir. Canlı sayt mühərriki işlətmir. Şəxsi dəst bu nümunəyə salınmayıb."
+  },
+  {
+    "type": "compare",
+    "kicker": "İki yol",
+    "title": "Redaktor və mühərrik",
+    "lead": "İkisi bir repodadır, işləri ayrıdır. Biri yazır və göstərir, o biri uzun dəsti yığır.",
+    "left": {
+      "h": "Redaktor",
+      "points": [
+        "Brauzerdə açılır",
+        "Qısa təqdimat üçündür",
+        "Dəst faylını redaktəyə alır",
+        "Şəkil baytını özündə saxlaya bilir"
+      ]
+    },
+    "right": {
+      "h": "Mühərrik",
+      "points": [
+        "Yerli kompüterdə yığılır",
+        "Uzun universitet dəsti üçündür",
+        "Morph keçidi yazır",
+        "Şəkil faylını img qovluğundan oxuyur"
+      ]
+    },
+    "notes": "Sol tərəf brauzer redaktorudur. Sağ tərəf dəst mühərrikidir. Redaktor dəst faylını aça bilir. Mühərrik isə PowerPoint-i yerli yığır."
+  },
+  {
+    "type": "table",
+    "kicker": "Fayl",
+    "title": "Qovluqdakı fayllar",
+    "lead": "Yığım bir qovluqdan oxuyur. Şəkil açarı ayrıca siyahıdadır.",
+    "head": ["Fayl", "Nə üçündür", "Yer"],
+    "rows": [
+      ["dəst faylı", "Slayd massivi", "qovluq"],
+      ["meta faylı", "Tema və adlar", "qovluq"],
+      ["şəkil siyahısı", "Açar və müəllif", "img"],
+      ["şəkil faylı", "Öz baytı", "img"],
+      ["sxem", "Ölçü qaydaları", "engine"]
+    ],
+    "notes": "Cədvəl skillin qovluq sxemini göstərir. Dəst və meta qovluğun kökündədir. Şəkil siyahısı və fayl img içindədir. Sxem engine qovluğundadır."
+  },
+  {
+    "type": "section",
+    "num": "02",
+    "title": "Slaydın quruluşu",
+    "sub": "Başlıq, giriş, bənd və qeyd",
+    "notes": "İkinci bölmə slaydın iç hissələrini ayırır. Başlıq qısadır. Giriş tezisi təkrarlamır. Qeyd danışıq üçündür."
+  },
+  {
+    "type": "triangle",
+    "kicker": "Dayaq",
+    "title": "Üç dayaq",
+    "lead": "Uzun dəst üç parça olmadan yığılmır. Biri yazını, biri ölçünü, biri faylı verir.",
+    "corners": [
+      { "h": "Brif", "t": "Mövzu və adlar" },
+      { "h": "Sxem", "t": "Uzunluq və düzülüş" },
+      { "h": "Yığım", "t": "PowerPoint faylı" }
+    ],
+    "center": "Dəst",
+    "notes": "Üçbucaq üç hissəni bir yerdə göstərir. Brif adı verir. Sxem ölçünü verir. Yığım faylı verir. Ortadakı söz hazır dəstdir."
+  },
+  {
+    "type": "focus",
+    "kicker": "Morph",
+    "title": "Dörd addım bir baxışda",
+    "lead": "Eyni dairələr növbəti slaydlarda yerini dəyişir. Bu, Morph-un obyekt keçididir.",
+    "nodes": [
+      { "h": "Brif", "t": "Mövzu və adlar bu işdən gəlir." },
+      { "h": "Mətn", "t": "Cümlə materialda yoxdursa yazılmır." },
+      { "h": "Şəkil", "t": "Açar siyahıda, fayl img qovluğunda durur." },
+      { "h": "Yığım", "t": "Yerli əmr PowerPoint yazır." }
+    ],
+    "focus": -1,
+    "notes": "Bu slayd dörd dairənin icmalıdır. Hər dairənin adı qısadır. İzah altındadır. Növbəti üç slayd eyni dairələri böyüdür."
+  },
+  {
+    "type": "focus",
+    "kicker": "Morph",
+    "title": "Əvvəl brif",
+    "lead": "Brif dairəsi solda böyüyür. Qalan üç dairə sağda kiçilir.",
+    "nodes": [
+      { "h": "Brif", "t": "Mövzu və adlar bu işdən gəlir." },
+      { "h": "Mətn", "t": "Cümlə materialda yoxdursa yazılmır." },
+      { "h": "Şəkil", "t": "Açar siyahıda, fayl img qovluğunda durur." },
+      { "h": "Yığım", "t": "Yerli əmr PowerPoint yazır." }
+    ],
+    "focus": 0,
+    "points": [
+      "Mövzu bu söhbətdən gəldi",
+      "Müəllim adı verilmədi",
+      "Tələbə adı nümunədir"
+    ],
+    "notes": "Birinci dairə brifdir. Bu dəstin mövzusu mühərrikdir. Müəllim sahəsi boş qaldı. Tələbə yerinə nümunə yazıldı."
+  },
+  {
+    "type": "focus",
+    "kicker": "Morph",
+    "title": "Sonra mətn",
+    "lead": "Mətn dairəsi böyüyür. Yazı yalnız əldə olan cümlədən düşür.",
+    "nodes": [
+      { "h": "Brif", "t": "Mövzu və adlar bu işdən gəlir." },
+      { "h": "Mətn", "t": "Cümlə materialda yoxdursa yazılmır." },
+      { "h": "Şəkil", "t": "Açar siyahıda, fayl img qovluğunda durur." },
+      { "h": "Yığım", "t": "Yerli əmr PowerPoint yazır." }
+    ],
+    "focus": 1,
+    "points": [
+      "Mənbə kod və skilldir",
+      "Boş fakt yazılmır",
+      "Başqa brif köçürülmür"
+    ],
+    "notes": "İkinci dairə mətndir. Mənbə bu layihənin fayllarıdır. Olmayan rəqəm boş qalır. Başqa dərsin mətni gətirilməyib."
+  },
+  {
+    "type": "focus",
+    "kicker": "Morph",
+    "title": "Şəkil və yığım",
+    "lead": "Bu slayd yığım dairəsini deyil, şəkil dairəsini böyüdür. Yığım növbəti cümlədə qalır.",
+    "nodes": [
+      { "h": "Brif", "t": "Mövzu və adlar bu işdən gəlir." },
+      { "h": "Mətn", "t": "Cümlə materialda yoxdursa yazılmır." },
+      { "h": "Şəkil", "t": "Açar siyahıda, fayl img qovluğunda durur." },
+      { "h": "Yığım", "t": "Yerli əmr PowerPoint yazır." }
+    ],
+    "focus": 2,
+    "points": [
+      "Şəkil açarsız yazılmır",
+      "Fayl img qovluğunda olmalıdır",
+      "Yığım yerli əmrlə olur"
+    ],
+    "notes": "Üçüncü dairə şəkildir. Açar siyahıda yoxdursa yığım dayanır. Fayl da img içində durmalıdır. PowerPoint əmri bundan sonra gəlir."
+  },
+  {
+    "type": "theory",
+    "kicker": "Qeyd",
+    "title": "Natiq qeydi",
+    "text": [
+      "Qeyd slaydda görünmür. O, danışıq üçündür və üç ilə altı cümlə olmalıdır. Az və ya çox olanda yoxlama xəbərdarlıq yazır, faylı dayandırmır.",
+      "Məzmun slaydında qısa nəzəri giriş də durur. O, başlığın altındadır və bənddəki tezisi təkrarlamır. Ən çox yüz doxsan simvoldur."
+    ],
+    "box": { "h": "İstisna", "t": "Titul, plan, bölmə, ədəbiyyat, təşəkkür və nəzəri slayd giriş tələb etmir." },
+    "notes": "Qeyd danışıq üçündür. Cümlə sayı üç ilə altı arasındadır. Giriş bəndi təkrarlamır. Nəzəri slaydın özü ayrıca giriş istəmir."
+  },
+  {
+    "type": "formula",
+    "kicker": "Vaxt",
+    "title": "Çıxışın təxmini",
+    "lead": "Bu düstur nitq ölçməsi deyil. Mühərrik qeyddəki sözü sabit ədədə bölür.",
+    "formula": "təxmin = söz sayı / 130",
+    "points": [
+      "Sözlər natiq qeydindən sayılır",
+      "Qeyd yoxdursa slayd mətni sayılır",
+      "130 söz bir dəqiqə kimi götürülür",
+      "Nəticə yığım sətrində yazılır"
+    ],
+    "notes": "Düstur speakEstimate funksiyasındandır. Yüz otuz söz bir dəqiqə qəbul edilir. Bu, ölçülmüş nitq araşdırması deyil. Yığım sətri təxmini dəqiqəni göstərir."
+  },
+  {
+    "type": "stats",
+    "kicker": "Ölçü",
+    "title": "Sxemin qısa hədləri",
+    "lead": "Hədd aşılsa xəbərdarlıq yazılır. Mətn kəsilmir, fayl yenə yığılır.",
+    "stats": [
+      { "v": "55", "l": "Başlıq, simvol" },
+      { "v": "110", "l": "Bənd, simvol" },
+      { "v": "190", "l": "Nəzəri giriş, simvol" },
+      { "v": "3–6", "l": "Qeyddəki cümlə" }
+    ],
+    "note": "Mənbə: engine/SCHEMA.md və engine/validate.js",
+    "notes": "Əlli beş başlıq üçündür. Yüz on bir bənd üçündür. Yüz doxsan giriş üçündür. Üçdən altıya qeydin cümlə sayıdır."
+  },
+  {
+    "type": "section",
+    "num": "03",
+    "title": "Yoxlama və yığım",
+    "sub": "Xəta dayanır, xəbərdarlıq yazılır",
+    "notes": "Üçüncü bölmə yoxlamanı yığımdan ayırır. Xəta faylı yazdırmır. Xəbərdarlıq isə sətri göstərir və davam edir."
+  },
+  {
+    "type": "bullets",
+    "kicker": "Xəta",
+    "title": "Yığımı dayandıranlar",
+    "lead": "Bu siyahı boş qalsa mühərrik ortada sınırdı. İndi yoxlama əvvəlcədən dayanır.",
+    "points": [
+      "Naməlum düzülüş və boş başlıq",
+      "Olmayan şəkil açarı və ya faylı",
+      "Boş plan, cədvəl, düstur və ya dairə",
+      "İkinci titul və ikinci sitat",
+      "«Suallar» adlı slayd"
+    ],
+    "note": "Xəta varsa pptx yazılmır.",
+    "notes": "Xəta yığımı açmır. Şəkil həm siyahıda, həm qovluqda olmalıdır. Boş massiv ortada sınmasın deyə əvvəl tutulur. Sual slaydı qəbul edilmir."
+  },
+  {
+    "type": "cards",
+    "kicker": "Fərq",
+    "title": "Xəta və xəbərdarlıq",
+    "lead": "İkisi eyni sətrdə görünür. Biri dayanır, o biri davam edir.",
+    "cards": [
+      { "h": "Xəta", "t": "Fayl yazılmır. Düzülüş, başlıq, şəkil və boş siyahı buradadır." },
+      { "h": "Xəbərdarlıq", "t": "Uzun başlıq, təkrar başlıq və qeyd sayı faylı dayandırmır." },
+      { "h": "Sərt rejim", "t": "Əmrdə strict yazılanda xəbərdarlıq da yığımı dayandırır." }
+    ],
+    "notes": "Xəta və xəbərdarlıq ayrıdır. Adi yığım xəbərdarlıqla davam edir. Sərt rejim xəbərdarlığı da xəta kimi tutur. Bu dəst sərt rejimlə yoxlanır."
+  },
+  {
+    "type": "steps",
+    "kicker": "Əmr",
+    "title": "Yoxlamadan fayla",
+    "lead": "Əmrlər repo kökündən işlədilir. Mühərrikin öz asılılığı engine qovluğundadır.",
+    "steps": [
+      { "h": "Quraşdır", "t": "İlk dəfə engine qovluğunda npm ci işlədilir." },
+      { "h": "Yoxla", "t": "make əmri xəta və xəbərdarlığı sətir-sətir yazır." },
+      { "h": "Yığ", "t": "Xəta yoxdursa pptx qovluğa yazılır." }
+    ],
+    "notes": "Üç addım yerli yığımdır. Əvvəl asılılıq qurulur. Sonra yoxlama çıxır. Xəta yoxdursa fayl yazılır."
+  },
+  {
+    "type": "theory",
+    "kicker": "Yer",
+    "title": "Canlı sayt və kompüter",
+    "text": [
+      "Canlı sayt bu mühərriki işlətmir. Dəst faylını redaktor aça bilir, çünki açılış brauzerdədir. Morph-lu PowerPoint isə öz kompüterində yığılır.",
+      "Şəkil baytı dəst faylında olmur. Redaktor açanda açarı mətn kimi saxlayır. Yığım zamanı bayt img qovluğundan oxunur."
+    ],
+    "notes": "Canlı sayt yığım etmir. Redaktor dəsti aça bilir. Şəkil baytı faylda deyil, qovluqdadır. Bu fərq kitabxana mətnində də yazılıb."
+  },
+  {
+    "type": "quote",
+    "lead": "Sitat skillin giriş cümləsidir. O, mühərrikin nə etmədiyini bir sətirdə deyir.",
+    "text": "Mühərrik mətn uydurmur və şəkil axtarmır.",
+    "source": "Təqdim dəst skilli",
+    "notes": "Sitat skillin giriş cümləsidir. Mənbə həmin skill faylıdır. Başqa kitabdan sitat gətirilməyib. Dəstdə sitat bir dəfədir."
+  },
+  {
+    "type": "bullets",
+    "kicker": "Şəkil",
+    "title": "Şəkil qaydası",
+    "lead": "Bu dəstdə foto yoxdur. Uyğun azad fayl seçilmədiyi üçün boş şəkil uydurulmayıb.",
+    "points": [
+      "Açar şəkil siyahısında olmalıdır",
+      "Fayl img qovluğunda durmalıdır",
+      "Müəllif sətri boş ola bilməz",
+      "Süni şəkilin altında Aİ ilə yaradılıb yazılır"
+    ],
+    "note": "Lisenziyasız şəkil düşmür.",
+    "notes": "Şəkil qaydası sxemdən gəlir. Açar və fayl birlikdə olmalıdır. Müəllif sətri vacibdir. Bu nümunədə foto seçilmədi."
+  },
+  {
+    "type": "table",
+    "kicker": "Əmr",
+    "title": "İki yerli əmr",
+    "lead": "Əmrlər dəsti yığır və ya ehtiyat nüsxəni dəstə çevirir. Canlı sayt onları işlətmir.",
+    "head": ["Əmr", "Nə edir"],
+    "rows": [
+      ["npm run deck", "Dəst qovluğunu PowerPoint-ə yığır"],
+      ["npm run deck:import", "Ehtiyat nüsxəni dəst qovluğuna çevirir"]
+    ],
+    "notes": "Birinci əmr yığımdır. İkinci əmr ehtiyat nüsxəni dəstə çevirir. İkisi də yerli kompüterdədir. Əks yol redaktordakı aç düyməsidir."
+  },
+  {
+    "type": "refs",
+    "kicker": "Mənbə",
+    "title": "İstifadə olunmuş mənbələr",
+    "main": [
+      "engine/SCHEMA.md — düzülüşlər və simvol hədləri",
+      "engine/validate.js — xəta, xəbərdarlıq və çıxış təxmini",
+      "engine/themes.js — beş tema",
+      ".cursor/skills/teqdim-deck/SKILL.md — iş sırası və sərhəd"
+    ],
+    "web": [
+      "Təqdim repozitoriyası — https://github.com/17Darkhizm/teqdim"
+    ],
+    "notes": "Mənbələr bu layihənin fayllarıdır. Veb sətir repozitoriyanın ünvanıdır. Kənar kitab əlavə edilməyib. Sitat da skillin öz cümləsidir."
+  },
+  {
+    "type": "thanks",
+    "title": "Dəstin sonu",
+    "sub": "Sual slaydı yoxdur. Bu nümunə təhvil işi deyil.",
+    "notes": "Son slayd təşəkkürdür. Ondan əvvəl mənbə durur. Sual slaydı skillə görə qoyulmur. Nümunə dərs təhvili deyil."
+  }
+]

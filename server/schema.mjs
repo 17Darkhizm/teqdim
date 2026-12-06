@@ -66,7 +66,6 @@ export function validateInput(value) {
   const material = text(value.material ?? '', 'Material', LIMITS.material);
   if (!Number.isInteger(value.count) || value.count < 4 || value.count > 12) throw invalid('Slayd sayı 4–12 arasında tam ədəd olmalıdır.');
   const references = readReferences(value.references ?? []);
-  if (!material && !references.some(ref => ref.pages.some(page => page.text))) throw invalid('Mənbəyə əsaslanan plan üçün öz mətnini və ya sənəd materialını əlavə et.');
   return { topic, material, references, count: value.count, brief: readBrief(value.brief) };
 }
 
