@@ -256,4 +256,83 @@ const paper = {
   },
 };
 
-module.exports = { cyber, gold, ember, emerald, paper, ...require("./colors") };
+// ── Access: cyber üslubu, Microsoft Access qırmızısı (#A4373A) və onun tonları ──
+const ACCESS_RED = {
+  "#1B2A66": "#4A1A20", "#050818": "#0A0405", "#080D27": "#12070A", "#0B1236": "#1C0A0E",
+  "#00E1FF": "#A4373A", "#A66BFF": "#E5767A", "#16224F": "#3A1419", "#2C3C86": "#6B2A31",
+  "#3A57B8": "#7A2E34", "#060A1F": "#0F0608",
+};
+const toRed = (svg) => svg.replace(/#[0-9A-F]{6}/gi, (h) => ACCESS_RED[h.toUpperCase()] || h);
+const access = {
+  ...cyber,
+  name: "access",
+  c: {
+    bg: "0F0608", panel: "1E0C10", panel2: "2A1117", title: "FFF4F4", body: "EED6D8",
+    muted: "B58C91", line: "5C2A31", accent: "A4373A", accentText: "E0575C", accent2: "E5767A", hot: "F4A6A8", ink: "FFFFFF",
+  },
+  bg: (v) => toRed(cyber.bg(v)),
+  motif: () => toRed(cyber.motif()),
+  morph: true,
+  noProgDot: true,
+  orb: () => `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"><defs><radialGradient id="g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#A4373A" stop-opacity="0.34"/><stop offset="0.45" stop-color="#7A2124" stop-opacity="0.14"/><stop offset="1" stop-color="#E5767A" stop-opacity="0"/></radialGradient></defs><circle cx="400" cy="400" r="400" fill="url(#g)"/></svg>`,
+  fade: () => `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="1080"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#0F0608" stop-opacity="1"/><stop offset="1" stop-color="#0F0608" stop-opacity="0"/></linearGradient></defs><rect width="440" height="1080" fill="url(#g)"/></svg>`,
+};
+
+// ── Rəng köməkçiləri ───────────────────────────────────────────────────
+function hexHsl(hex) {
+  const n = parseInt(hex, 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l * 100];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s * 100, l * 100];
+}
+function hslHex(h, s, l) {
+  s /= 100; l /= 100;
+  const a = s * Math.min(l, 1 - l), f = (k) => { const t = (k + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(t - 3, 9 - t, 1)))).toString(16).padStart(2, "0"); };
+  return (f(0) + f(8) + f(4)).toUpperCase();
+}
+function lum(hex) {
+  const ch = (i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * ch(0) + 0.7152 * ch(2) + 0.0722 * ch(4);
+}
+const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+function orbSvg(c) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"><defs><radialGradient id="g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#${c.accent}" stop-opacity="0.32"/><stop offset="0.45" stop-color="#${c.accent2}" stop-opacity="0.12"/><stop offset="1" stop-color="#${c.accent2}" stop-opacity="0"/></radialGradient></defs><circle cx="400" cy="400" r="400" fill="url(#g)"/></svg>`;
+}
+function fadeSvg(c) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="1080"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#${c.bg}" stop-opacity="1"/><stop offset="1" stop-color="#${c.bg}" stop-opacity="0"/></linearGradient></defs><rect width="440" height="1080" fill="url(#g)"/></svg>`;
+}
+
+// ── Brend rəngi: istifadəçi bir rəng deyəndə (məs. Access qırmızısı #A4373A) ──
+// Fon, panel və xətlər həmin çaların tünd tonlarıdır; vurğu rənginin özüdür;
+// kiçik yazılar üçün eyni çaların oxunaqlı (kontrast ≥ 4.5) açıq tonu seçilir.
+function brand(hex, style) {
+  const h0 = String(hex || "").replace("#", "").toUpperCase();
+  if (!/^[0-9A-F]{6}$/.test(h0)) return null;
+  const [h, s] = hexHsl(h0), sat = Math.max(35, Math.min(80, s));
+  const bg = hslHex(h, Math.min(sat, 45), 4.5);
+  let L = 55, text = hslHex(h, sat, L);
+  while (contrast(text, bg) < 4.5 && L < 85) text = hslHex(h, sat, (L += 2));
+  const c = {
+    bg, panel: hslHex(h, 40, 9), panel2: hslHex(h, 38, 12), title: hslHex(h, 60, 97), body: hslHex(h, 40, 89),
+    muted: hslHex(h, 18, 63), line: hslHex(h, 36, 26), accent: h0, accentText: text,
+    accent2: hslHex(h, Math.min(sat + 5, 85), 68), hot: hslHex(h, 80, 80), ink: contrast("FFFFFF", h0) >= 4 ? "FFFFFF" : bg,
+  };
+  const base = { cyber, gold, ember, emerald }[style] || cyber;
+  const map = { [base.c.bg]: c.bg, [base.c.accent]: c.accent, [base.c.accent2]: c.accent2, [base.c.line]: c.line, [base.c.panel]: c.panel, [base.c.panel2]: c.panel2 };
+  const mapH = Object.fromEntries(Object.entries(map).map(([k, v]) => ["#" + k.toUpperCase(), "#" + v]));
+  // qalan bütün rəngləri brendin çalarına çevir (işıqlığı saxla)
+  const recolor = (svg) => svg.replace(/#[0-9A-F]{6}/gi, (x) => mapH[x.toUpperCase()] || "#" + hslHex(h, Math.min(sat, 55), hexHsl(x.slice(1).toUpperCase())[2]));
+  return { ...base, name: "brand", family: base.family || base.name, c, bg: (v) => recolor(base.bg(v)), motif: () => recolor(base.motif()), morph: true, orb: () => orbSvg(c), fade: () => fadeSvg(c) };
+}
+
+const all = { cyber, gold, ember, emerald, paper, access, ...require("./colors") };
+// Hər temada Morph: slaydlar arası ortaq obyektlər (işıq dairəsi, altıbucaq, zolaq, bölmə nömrəsi) hərəkət edir
+for (const t of Object.values(all)) {
+  if (t.morph) continue;
+  t.morph = true;
+  t.orb = () => orbSvg(t.c);
+  t.fade = () => fadeSvg(t.c);
+}
+module.exports = { ...all, brand };

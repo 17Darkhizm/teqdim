@@ -8,12 +8,16 @@ const { validateDeck, speakEstimate } = require("../engine/validate.js");
 const { imageFile, deckOutput, allowedLicense, wikimediaFile } = require("../engine/safe.js");
 const { toDeck, writeDeck } = require("../engine/from-teqdim.js");
 
-const themes = require("../engine/themes.js");
-assert.equal(Object.keys(themes).length, 64);
+const { brand, ...themes } = require("../engine/themes.js");
+assert.equal(typeof brand, "function");
+assert.equal(Object.keys(themes).length, 65);
 for (const name of ["cyber", "gold", "ember", "emerald", "paper"]) {
   assert.equal(themes[name].name, name);
   assert.equal(themes[name].family, name);
 }
+assert.equal(themes.access.name, "access");
+assert.equal(themes.access.family, "cyber");
+assert.equal(brand("#A4373A").name, "brand");
 for (let index = 1; index <= 59; index += 1) {
   const id = "r" + String(index).padStart(2, "0");
   assert.equal(themes[id].name, id);
@@ -27,7 +31,7 @@ for (let index = 1; index <= 59; index += 1) {
   }
 }
 const accents = new Set(Object.values(themes).map((theme) => theme.c.accent));
-assert.equal(accents.size, 64);
+assert.equal(accents.size, 65);
 function channel(hex, start) {
   const value = parseInt(hex.slice(start, start + 2), 16) / 255;
   return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
