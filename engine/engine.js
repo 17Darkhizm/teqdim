@@ -54,7 +54,10 @@ function fit(texts, w, h, max, min = 11, gap = 0.06, lh = 1.22) {
 
 class Deck {
   constructor(theme, meta, imgDir) {
-    this.t = theme; this.c = theme.c; this.f = theme.f; this.meta = meta; this.imgDir = imgDir;
+    this.t = theme; this.c = theme.c; this.f = theme.f; this.imgDir = imgDir;
+    // Defolt: slaydda AIC yazısı, altbilgi, irəliləyiş çubuğu, «//» etiketi və səhifə nömrəsi yoxdur.
+    // Dəstdə lazımdırsa meta.json-da false yazılır (məs. "hidePageNo": false).
+    this.meta = { hideMark: true, hideFooter: true, hideProgress: true, hideKicker: true, hidePageNo: true, ...meta };
     this.p = new pptxgen(); this.p.layout = "LAYOUT_16x9"; this.p.title = meta.title;
     this.p.author = meta.student; this.p.theme = { headFontFace: this.f.head, bodyFontFace: this.f.body };
     this.n = 0; this.kinds = []; this.anim = 0;
@@ -68,7 +71,7 @@ class Deck {
     const file = m && imageFile(m.file);
     const full = file && path.resolve(this.imgDir, file);
     if (!m || !full || !inside(this.imgDir, full)) throw new Error("şəkil qovluqdan kənardadır: " + key);
-    return { file: full, credit: m.credit, pos: m.pos || "centre", fit: m.fit || "cover" };
+    return { file: full, credit: m.hideCredit || /^A[İI] ilə yaradılmış/i.test(m.credit || "") ? "" : m.credit, pos: m.pos || "centre", fit: m.fit || "cover" };
   }
   // Animasiya qrupu adı: A{k}_ad → k ardıcıllığı ilə görünür
   a(name, k) { return `A${k}_${name}`; }
@@ -85,7 +88,7 @@ class Deck {
     const O = [[5.6, -1.6, 5.2], [-1.8, 2.4, 4.6], [6.8, 2.6, 4.2], [2.6, -2.2, 4.0], [7.4, -0.8, 3.4], [-1.2, -1.4, 4.4], [4.2, 3.0, 4.8]];
     const [ox, oy, os] = kind === "title" || kind === "thanks" ? [4.4, -0.6, 6.4] : kind === "section" ? [3.2, -0.4, 6.0] : O[n % O.length];
     s.addImage({ data: this.A.orb, x: ox, y: oy, w: os, h: os, objectName: "!!Orb" });
-    const X = [[8.9, 4.3, 1.5], [9.2, -0.5, 1.2], [-0.45, 4.55, 1.0], [9.05, 3.9, 1.7], [8.7, -0.6, 1.3]];
+    const X = [[8.9, 4.3, 1.5], [-0.6, 1.7, 1.2], [-0.45, 4.55, 1.0], [9.05, 3.9, 1.7], [-0.5, 3.0, 1.3]];
     const [hx, hy, hs] = kind === "section" ? [6.9, 1.4, 2.9] : kind === "title" ? [8.2, 3.7, 2.3] : X[n % X.length];
     s.addShape("hexagon", { x: hx, y: hy, w: hs, h: hs * 0.87, fill: { type: "none" }, line: { color: n % 2 ? c.accent2 : c.accent, width: 1.25, transparency: 35 }, rotate: (n * 37) % 360, objectName: "!!Hex" });
   }
@@ -98,8 +101,8 @@ class Deck {
   head(s, d) {
     const c = this.c, f = this.f;
     if (this.t.morph) s.addShape("rect", { x: CX, y: 0.2, w: 0.55, h: 0.04, fill: { color: c.accent2 }, line: { type: "none" }, objectName: "!!Bar" });
-    if (d.kicker) s.addText(this.t.kickerPrefix + d.kicker.toUpperCase(), {
-      x: CX, y: 0.3, w: 7.5, h: 0.26, fontFace: f.mono, fontSize: 10.5, color: c.accent, charSpacing: 3, margin: 0, isTextBox: true, objectName: "kicker",
+    if (d.kicker && !this.meta.hideKicker) s.addText(this.t.kickerPrefix + d.kicker.toUpperCase(), {
+      x: CX, y: 0.3, w: 7.5, h: 0.26, fontFace: f.mono, fontSize: 10.5, color: (c.accentText || c.accent), charSpacing: 3, margin: 0, isTextBox: true, objectName: "kicker",
     });
     const fs = fit([d.title], 7.9, 0.7, 26, 18, 0, 1.1);
     s.addText(d.title, {
@@ -115,20 +118,21 @@ class Deck {
   }
   foot(s) {
     const c = this.c, f = this.f;
-    s.addText(this.meta.hideStudent ? this.meta.short : `${this.meta.student}  ·  ${this.meta.short}`, { x: CX, y: 5.24, w: 4.9, h: 0.22, fontFace: f.body, fontSize: 9, color: c.muted, margin: 0, isTextBox: true, objectName: "footer" });
+    if (!this.meta.hideFooter) s.addText(this.meta.hideStudent ? this.meta.short : `${this.meta.student}  ·  ${this.meta.short}`, { x: CX, y: 5.24, w: 4.9, h: 0.22, fontFace: f.body, fontSize: 9, color: c.muted, margin: 0, isTextBox: true, objectName: "footer" });
     this.mark(s);
-    s.addText(String(this.n).padStart(2, "0"), { x: 8.6, y: 5.2, w: 0.85, h: 0.26, fontFace: f.mono, fontSize: 11, color: c.accent, align: "right", margin: 0, isTextBox: true, objectName: "pageno" });
+    if (!this.meta.hidePageNo) s.addText(String(this.n).padStart(2, "0"), { x: 8.6, y: 5.2, w: 0.85, h: 0.26, fontFace: f.mono, fontSize: 11, color: (c.accentText || c.accent), align: "right", margin: 0, isTextBox: true, objectName: "pageno" });
     if (this.t.morph) {
       const pw = Math.max(0.12, W * this.n / (this.total || 30));
-      s.addShape("rect", { x: 0, y: 5.585, w: W, h: 0.04, fill: { color: c.panel2 }, line: { type: "none" }, objectName: "!!ProgBg" });
-      s.addShape("rect", { x: 0, y: 5.585, w: pw, h: 0.04, fill: { color: c.accent }, line: { type: "none" }, objectName: "!!Prog" });
-      s.addShape("ellipse", { x: pw - 0.07, y: 5.535, w: 0.14, h: 0.14, fill: { color: c.title }, line: { color: c.accent, width: 2 }, objectName: "!!ProgDot" });
+      if (!this.meta.hideProgress) s.addShape("rect", { x: 0, y: 5.585, w: W, h: 0.04, fill: { color: c.panel2 }, line: { type: "none" }, objectName: "!!ProgBg" });
+      if (!this.meta.hideProgress) s.addShape("rect", { x: 0, y: 5.585, w: pw, h: 0.04, fill: { color: c.accent }, line: { type: "none" }, objectName: "!!Prog" });
+      if (!this.t.noProgDot && !this.meta.hideProgress) s.addShape("ellipse", { x: pw - 0.07, y: 5.535, w: 0.14, h: 0.14, fill: { color: c.title }, line: { color: c.accent, width: 2 }, objectName: "!!ProgDot" });
       if (this.sec && this.kinds[this.kinds.length - 1] !== "section")
-        s.addText(this.sec, { x: 8.3, y: 0.3, w: 0.9, h: 0.45, fontFace: this.f.head, fontSize: 24, bold: true, color: c.accent, transparency: 30, align: "right", margin: 0, isTextBox: true, objectName: "!!Num" });
+        s.addText(this.sec, { x: 8.3, y: 0.3, w: 0.9, h: 0.45, fontFace: this.f.head, fontSize: 24, bold: true, color: (c.accentText || c.accent), transparency: 30, align: "right", margin: 0, isTextBox: true, objectName: "!!Num" });
     }
   }
   notes(s, d) { if (d.notes) s.addNotes(d.notes); }
   mark(s) {
+    if (this.meta.hideMark) return;
     s.addText("AIC tərəfindən hazırlanıb", { x: 5.6, y: 5.24, w: 2.9, h: 0.22, fontFace: this.f.body, fontSize: 9, color: this.c.muted, align: "right", margin: 0, isTextBox: true, objectName: "aic" });
   }
 
@@ -186,15 +190,22 @@ class Deck {
   async title(d) {
     const s = this.slide("title", true), c = this.c, f = this.f;
     if (d.image) await this.picture(s, d.image, 6.15, 0.55, 3.35, 3.9, 1);
-    s.addText(this.t.kickerPrefix + this.meta.subject.toUpperCase(), { x: CX, y: 0.75, w: 5.4, h: 0.3, fontFace: f.mono, fontSize: 11, color: c.accent, charSpacing: 3, margin: 0, isTextBox: true, objectName: "kicker" });
+    if (!this.meta.hideKicker) s.addText(this.t.kickerPrefix + this.meta.subject.toUpperCase(), { x: CX, y: 0.75, w: 5.4, h: 0.3, fontFace: f.mono, fontSize: 11, color: (c.accentText || c.accent), charSpacing: 3, margin: 0, isTextBox: true, objectName: "kicker" });
     const fs = fit([d.title], 5.4, 1.9, 40, 24, 0, 1.08);
     s.addText(d.title, { x: CX, y: 1.15, w: 5.4, h: 1.95, fontFace: f.head, fontSize: fs, bold: familyOf(this.t) !== "gold" && familyOf(this.t) !== "paper", color: c.title, margin: 0, valign: "top", isTextBox: true, objectName: "title", lineSpacingMultiple: 0.95 });
     if (d.subtitle) this.text(s, d.subtitle, { x: CX, y: 3.15, w: 5.3, h: 0.55, fontSize: 13, color: c.accent2, objectName: this.a("sub", 1) });
-    s.addShape("rect", { x: CX, y: 3.86, w: 5.3, h: 1.08, fill: { color: c.panel, transparency: 15 }, line: { color: c.line, width: 0.75 }, objectName: this.a("meta", 2) });
-    const rows = [["Tələbə", this.meta.student], [this.meta.teacher.includes(",") ? "Müəllimlər" : "Müəllim", this.meta.teacher], ["Fənn", this.meta.subject]];
+    // meta.logo: universitet loqosu (images.json açarı) titulun yuxarı solunda
+    if (this.meta.logo) {
+      const im = this.img(this.meta.logo), lm = await sharp(im.file).metadata(), lh = 0.42;
+      const lw = Math.min(5.4, lh * lm.width / lm.height);
+      s.addImage({ path: im.file, x: CX, y: 0.2, w: lw, h: lw * lm.height / lm.width, objectName: "logo", altText: this.meta.logo });
+    }
+    const rows = [["Tələbə", this.meta.student], ...(this.meta.course ? [["Kurs", this.meta.course]] : []), [this.meta.teacher.includes(",") ? "Müəllimlər" : "Müəllim", this.meta.teacher], ["Fənn", this.meta.subject]];
+    const ry = rows.length > 3 ? 3.74 : 3.86, rs = rows.length > 3 ? 0.29 : 0.31;
+    s.addShape("rect", { x: CX, y: ry, w: 5.3, h: rows.length * rs + 0.15, fill: { color: c.panel, transparency: 15 }, line: { color: c.line, width: 0.75 }, objectName: this.a("meta", 2) });
     rows.forEach(([a, b], i) => {
-      this.text(s, a.toUpperCase(), { x: CX + 0.2, y: 3.97 + i * 0.31, w: 1.0, h: 0.26, fontSize: 9, fontFace: f.mono, color: c.muted, charSpacing: 2, valign: "middle", objectName: this.a("ml" + i, 2) });
-      this.text(s, b, { x: CX + 1.25, y: 3.97 + i * 0.31, w: 3.95, h: 0.26, fontSize: 12.5, color: i === 0 ? c.title : c.body, bold: i === 0, valign: "middle", objectName: this.a("mv" + i, 2) });
+      this.text(s, a.toUpperCase(), { x: CX + 0.2, y: ry + 0.11 + i * rs, w: 1.0, h: 0.26, fontSize: 9, fontFace: f.mono, color: c.muted, charSpacing: 2, valign: "middle", objectName: this.a("ml" + i, 2) });
+      this.text(s, b, { x: CX + 1.25, y: ry + 0.11 + i * rs, w: 3.95, h: 0.26, fontSize: 12.5, color: i === 0 ? c.title : c.body, bold: i === 0, valign: "middle", objectName: this.a("mv" + i, 2) });
     });
     this.mark(s); this.notes(s, d);
   }
@@ -203,7 +214,7 @@ class Deck {
     const items = d.items, half = Math.ceil(items.length / 2), rh = Math.min(0.62, (CB - CY) / half);
     items.forEach((it, i) => {
       const col = i < half ? 0 : 1, r = i % half, x = CX + col * 4.5, y = CY + 0.05 + r * rh;
-      s.addText(String(i + 1).padStart(2, "0"), { x, y, w: 0.6, h: rh - 0.1, fontFace: f.head, fontSize: 22, color: i % 2 ? c.accent2 : c.accent, margin: 0, valign: "middle", isTextBox: true, objectName: this.t.morph && i === 0 ? "!!Num" : this.a("n" + i, 1 + i) });
+      s.addText(String(i + 1).padStart(2, "0"), { x, y, w: 0.6, h: rh - 0.1, fontFace: f.head, fontSize: 22, color: i % 2 ? c.accent2 : (c.accentText || c.accent), margin: 0, valign: "middle", isTextBox: true, objectName: this.t.morph && i === 0 ? "!!Num" : this.a("n" + i, 1 + i) });
       this.text(s, it, { x: x + 0.7, y, w: 3.6, h: rh - 0.1, fontSize: fit([it], 3.6, rh - 0.1, 15, 11), valign: "middle", objectName: this.a("t" + i, 1 + i) });
       s.addShape("line", { x: x + 0.7, y: y + rh - 0.06, w: 3.6, h: 0, line: { color: c.line, width: 0.5 }, objectName: this.a("l" + i, 1 + i) });
     });
@@ -215,7 +226,7 @@ class Deck {
       const im = this.img(d.image);
       s.addImage({ data: await fitImage(im.file, 4.7, H, im.pos, "cover", "#" + c.bg), x: W - 4.7, y: 0, w: 4.7, h: H, objectName: "!!P_" + d.image });
       s.addImage({ data: this.A.fade, x: W - 4.7, y: 0, w: 2.2, h: H, objectName: "secfade" });
-      if (im.credit) this.text(s, im.credit, { x: W - 4.55, y: 4.95, w: 4.4, h: 0.16, fontSize: 7, color: c.muted, align: "right", objectName: "credit" });
+      if (im.credit) this.text(s, im.credit, { x: W - 4.55, y: 4.95, w: 4.4, h: 0.16, fontSize: 7, color: c.muted, align: "left", objectName: "credit" });
     }
     const tw = d.image && this.t.morph ? 4.6 : 8.2;
     s.addText(d.num || "", { x: CX, y: 1.0, w: 4, h: 1.6, fontFace: f.head, fontSize: 96, color: c.accent, transparency: 10, margin: 0, isTextBox: true, objectName: "!!Num", bold: familyOf(this.t) !== "gold" });
@@ -281,7 +292,7 @@ class Deck {
       const fsB = fit([d.box.t], bw - 0.45, 2.6, 15, 10, 0, 1.25);
       const bh = Math.min(CB - CY - 0.1, lines(d.box.t, bw - 0.45, fsB) * fsB * 1.3 / 72 + 0.95);
       this.panel(s, bx, CY + 0.06, bw, bh, "box", k, { fill: c.panel2 });
-      this.text(s, d.box.h.toUpperCase(), { x: bx + 0.25, y: CY + 0.22, w: bw - 0.4, h: 0.3, fontFace: f.mono, fontSize: 10, color: c.accent, charSpacing: 2, objectName: this.a("bh", k) });
+      this.text(s, d.box.h.toUpperCase(), { x: bx + 0.25, y: CY + 0.22, w: bw - 0.4, h: 0.3, fontFace: f.mono, fontSize: 10, color: (c.accentText || c.accent), charSpacing: 2, objectName: this.a("bh", k) });
       this.text(s, d.box.t, { x: bx + 0.25, y: CY + 0.6, w: bw - 0.45, h: bh - 0.7, fontSize: fsB, color: c.title, lineSpacingMultiple: 1.08, objectName: this.a("bt", k) });
     } else this.motif(s, this.n);
     this.foot(s); this.notes(s, d);
@@ -303,7 +314,7 @@ class Deck {
     d.cards.forEach((q, i) => {
       const x = CX + (i % cols) * (cw + gx), y = CY + Math.floor(i / cols) * (ch + gy), k = i + 1;
       this.panel(s, x, y, cw, ch, "card" + i, k, { accent: i % 2 ? c.accent2 : c.accent });
-      s.addText(q.n || String(i + 1).padStart(2, "0"), { x: x + 0.2, y: y + (q.n ? 0.06 : 0.14), w: 0.6, h: q.n ? 0.58 : 0.42, fontFace: q.n ? f.head : f.mono, fontSize: q.n ? 34 : 15, bold: !!q.n, color: i % 2 ? c.accent2 : c.accent, margin: 0, isTextBox: true, valign: "middle", objectName: this.a("cn" + i, k) });
+      s.addText(q.n || String(i + 1).padStart(2, "0"), { x: x + 0.2, y: y + (q.n ? 0.06 : 0.14), w: 0.6, h: q.n ? 0.58 : 0.42, fontFace: q.n ? f.head : f.mono, fontSize: q.n ? 34 : 15, bold: !!q.n, color: i % 2 ? c.accent2 : (c.accentText || c.accent), margin: 0, isTextBox: true, valign: "middle", objectName: this.a("cn" + i, k) });
       s.addText(q.h, { x: x + 0.78, y: y + 0.14, w: cw - 0.95, h: 0.46, fontFace: f.head, fontSize: fsH, color: c.title, bold: familyOf(this.t) !== "gold", margin: 0, isTextBox: true, valign: "middle", objectName: this.a("ch" + i, k) });
       this.text(s, q.t, { x: x + 0.2, y: y + 0.68, w: cw - 0.4, h: ch - 0.78, fontSize: fsT, objectName: this.a("ct" + i, k) });
     });
@@ -316,7 +327,7 @@ class Deck {
     [d.left, d.right].forEach((side, i) => {
       const x = CX + i * (w + 0.3), ac = i ? c.accent2 : c.accent, k = i * 2 + 1;
       this.panel(s, x, CY, w, bot - CY, "side" + i, k, { accent: ac });
-      s.addText(side.h, { x: x + 0.25, y: CY + 0.14, w: w - 0.4, h: 0.45, fontFace: f.head, fontSize: 18, color: ac, bold: familyOf(this.t) !== "gold", margin: 0, isTextBox: true, valign: "middle", objectName: this.a("sh" + i, k) });
+      s.addText(side.h, { x: x + 0.25, y: CY + 0.14, w: w - 0.4, h: 0.45, fontFace: f.head, fontSize: 18, color: i ? ac : (c.accentText || c.accent), bold: familyOf(this.t) !== "gold", margin: 0, isTextBox: true, valign: "middle", objectName: this.a("sh" + i, k) });
       this.list(s, side.points, x + 0.25, CY + 0.72, w - 0.45, bot - CY - 0.85, k + 1, 15);
     });
     if (d.note) this.callout(s, d.note, 6);
@@ -362,7 +373,7 @@ class Deck {
     d.steps.forEach((q, i) => {
       const x = CX + i * (w + gx), k = i + 2, ac = i % 2 ? c.accent2 : c.accent;
       s.addShape("ellipse", { x: x + w / 2 - 0.32, y, w: 0.64, h: 0.64, fill: { color: c.bg }, line: { color: ac, width: 2 }, objectName: this.a("o" + i, k) });
-      s.addText(String(i + 1), { x: x + w / 2 - 0.32, y, w: 0.64, h: 0.64, fontFace: f.head, fontSize: 18, bold: true, color: ac, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: this.a("on" + i, k) });
+      s.addText(String(i + 1), { x: x + w / 2 - 0.32, y, w: 0.64, h: 0.64, fontFace: f.head, fontSize: 18, bold: true, color: i % 2 ? ac : (c.accentText || c.accent), align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: this.a("on" + i, k) });
       this.panel(s, x, y + 0.82, w, h - 0.82, "sp" + i, k, { accent: ac });
       s.addText(q.h, { x: x + 0.1, y: y + 0.92, w: w - 0.2, h: 0.55, fontFace: f.head, fontSize: fsH, bold: familyOf(this.t) !== "gold", color: c.title, margin: 0, isTextBox: true, valign: "top", objectName: this.a("sh" + i, k) });
       this.text(s, q.t, { x: x + 0.1, y: y + 1.5, w: w - 0.2, h: h - 1.6, fontSize: fsT, objectName: this.a("st" + i, k) });
@@ -540,13 +551,13 @@ class Deck {
     const main = d.main || [], web = d.web || [];
     let y = CY;
     main.forEach((r, i) => {
-      s.addText(`[${i + 1}]`, { x: CX, y, w: 0.5, h: 0.5, fontFace: f.mono, fontSize: 13, color: c.accent, margin: 0, isTextBox: true, objectName: this.a("rn" + i, 1 + i) });
+      s.addText(`[${i + 1}]`, { x: CX, y, w: 0.5, h: 0.5, fontFace: f.mono, fontSize: 13, color: (c.accentText || c.accent), margin: 0, isTextBox: true, objectName: this.a("rn" + i, 1 + i) });
       this.text(s, r, { x: CX + 0.55, y, w: CW - 0.6, h: 0.5, fontSize: 14, color: c.title, objectName: this.a("rt" + i, 1 + i) });
       y += 0.5;
     });
     if (web.length) {
       y += 0.1;
-      s.addText("ƏLAVƏ MƏNBƏLƏR", { x: CX, y, w: 4, h: 0.25, fontFace: f.mono, fontSize: 9.5, color: c.muted, charSpacing: 2, margin: 0, isTextBox: true, objectName: this.a("wl", 9) });
+      s.addText(main.length ? "ƏLAVƏ MƏNBƏLƏR" : "MƏNBƏLƏR", { x: CX, y, w: 4, h: 0.25, fontFace: f.mono, fontSize: 9.5, color: c.muted, charSpacing: 2, margin: 0, isTextBox: true, objectName: this.a("wl", 9) });
       y += 0.3;
       const fs = fit(web, CW, CB - y, 10.5, 7.5, 0.02);
       this.text(s, web.map((t) => ({ text: t, options: { breakLine: true } })), { x: CX, y, w: CW, h: CB - y, fontSize: fs, color: c.body, paraSpaceAfter: 1, objectName: this.a("wt", 9) });

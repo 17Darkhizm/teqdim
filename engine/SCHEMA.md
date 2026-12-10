@@ -1,6 +1,10 @@
 # deck.json sxemi (slayd düzülüşləri)
 
-Rəng 64-dür: `cyber`, `gold`, `ember`, `emerald`, `paper` və `r01`–`r59`. `paper` açıq akademik səthdir. `emerald` ailəsi və `paper` hər keçiddə Morph işlədir. Altbilgidə «AIC tərəfindən hazırlanıb» yazılır. `meta.json` istəyə bağlı `minutes` saxlayır: brifdəki çıxış dəqiqəsi. Təxmin bu rəqəmdən çox aralananda yığım xəbərdarlıq yazır.
+Rəng 64-dür: `cyber`, `gold`, `ember`, `emerald`, `paper` və `r01`–`r59`, üstəlik `access` (Microsoft Access qırmızısı). `paper` açıq akademik səthdir. Bütün rənglər hər keçiddə Morph işlədir: hər slaydda eyni adlı `!!Orb`, `!!Hex`, `!!Bar`, `!!Num` və `!!P_<şəkil>` obyektləri yerini dəyişir.
+
+`meta.brandColor: "#RRGGBB"` istənilən brend rəngindən tema qurur: fon və panel o çaların tünd tonlarıdır, vurğu rəngin özüdür, kiçik yazılar `accentText` (eyni çalar, kontrast ≥ 4.5) ilə yazılır. Bu halda `meta.theme` üslubu seçir: `cyber`, `gold`, `ember` və ya `emerald`.
+
+Slayd defolt olaraq təmizdir: «AIC tərəfindən hazırlanıb», altbilgi, səhifə nömrəsi, «//» etiketi (`kicker`) və irəliləyiş çubuğu çıxmır. Geri qaytarmaq üçün `meta.json`-da `hideMark`, `hideFooter`, `hidePageNo`, `hideKicker`, `hideProgress` sahəsinə `false` yaz. `credit` sahəsi «Aİ ilə yaradılmış» ilə başlayan şəklin yazısı slaydda göstərilmir (`hideCredit: true` istənilən şəkil üçün eyni işi görür); Wikimedia krediti göstərilir. `meta.json` istəyə bağlı `minutes` saxlayır: brifdəki çıxış dəqiqəsi. Təxmin bu rəqəmdən çox aralananda yığım xəbərdarlıq yazır. İstəyə bağlı `course` (məs. "I kurs") titulda ayrıca sətir olur; `logo` — `img/images.json` açarı, universitet loqosu titulun yuxarı solunda çıxır.
 
 
 
